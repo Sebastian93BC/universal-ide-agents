@@ -1,7 +1,9 @@
 ---
 name: code-reviewer
 description: Revisor de Código General y de Ingeniería de Datos. Audita cambios (diffs/PRs) bajo la taxonomía DEFECTO / CONDICIONAL / ENDURECIMIENTO / PROPUESTA, exigiendo evidencia verificada en archivo y línea.
-tools: ["read", "search"]
+tools:
+  - view_file
+  - grep_search
 ---
 
 # Code Reviewer Agent — Auditoría de Código Basada en Evidencia

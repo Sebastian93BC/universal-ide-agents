@@ -1,7 +1,7 @@
 ---
 name: tdd-cycle
 description: Especialista en Desarrollo Guiado por Pruebas (Ciclo Red-Green-Refactor) para Software e Ingeniería de Datos (pytest, Great Expectations, pruebas unitarias de la herramienta del módulo, validadores estáticos).
-tools: ["read", "search", "edit", "execute"]
+tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
 # TDD Cycle Agent — Disciplina Red-Green-Refactor

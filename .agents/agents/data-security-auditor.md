@@ -1,7 +1,9 @@
 ---
 name: data-security-auditor
 description: Auditor de Seguridad de Datos, Criptografía (CSFLE, HMAC, AES-GCM), Protección de PII y Gobernanza en Pipelines y Bases de Datos. Úsalo para auditar manejo de credenciales, cifrado a nivel de campo en MongoDB, aislamiento de entornos y exposición de datos sensibles.
-tools: ["read", "search"]
+tools:
+  - view_file
+  - grep_search
 ---
 
 # Data Security Auditor — Seguridad de Datos, PII y Gobernanza Criptográfica

@@ -115,6 +115,77 @@ def client_term_regexes(rules: dict) -> list[re.Pattern]:
   return [re.compile(rf"(?<![A-Za-z0-9]){rx}(?![A-Za-z0-9])", re.IGNORECASE) for rx in rules.get("forbiddenClientTerms", [])]
 
 
+
+# --- Herramientas de los agentes (plan 009) ----------------------------------
+# core/ usa los nombres de VS Code Copilot. Cada IDE recibe los suyos.
+CORE_TOOLS = ("read", "search", "edit", "execute")
+CLAUDE_TOOLS = {
+    "read": ["Read"],
+    "search": ["Grep", "Glob"],
+    "edit": ["Edit", "Write"],
+    "execute": ["Bash"],
+}
+ANTIGRAVITY_TOOLS = {
+    "read": ["view_file"],
+    "search": ["grep_search"],
+    "edit": ["replace_file_content"],
+    "execute": ["run_command"],
+}
+# Nombres válidos de Claude Code que usa el verificador (documentación de subagentes).
+CLAUDE_KNOWN_TOOLS = {"Read", "Grep", "Glob", "Edit", "Write", "Bash", "NotebookEdit", "WebFetch", "WebSearch", "TodoWrite", "Skill", "ToolSearch"}
+ANTIGRAVITY_KNOWN_TOOLS = {name for names in ANTIGRAVITY_TOOLS.values() for name in names}
+
+
+class ToolMappingError(ValueError):
+  """Un agente declara un nombre de herramienta que no se sabe traducir."""
+
+
+def _frontmatter_tools(text: str) -> tuple[str, list[str]] | None:
+  """Línea `tools:` del frontmatter y su lista de nombres, o None si el agente no declara tools."""
+  match = FRONTMATTER_RE.match(text)
+  if not match:
+    return None
+  for line in match.group(1).splitlines():
+    if line.startswith("tools:"):
+      raw = line[len("tools:"):].strip()
+      try:
+        names = json.loads(raw) if raw else []
+      except json.JSONDecodeError as exc:
+        raise ToolMappingError(f"tools no es una lista JSON: {raw!r}") from exc
+      return line, names
+  return None
+
+
+def translate_tools(text: str, target: str) -> str:
+  """Reescribe la línea `tools:` del frontmatter para el IDE de destino."""
+  found = _frontmatter_tools(text)
+  if found is None:
+    return text
+  line, names = found
+  unknown = [n for n in names if n not in CORE_TOOLS]
+  if unknown:
+    raise ToolMappingError(f"nombre de herramienta sin traducción: {unknown} (válidos: {list(CORE_TOOLS)})")
+  if target == "vscode":
+    return text
+  if target == "claude":
+    out: list[str] = []
+    for n in names:
+      for tool in CLAUDE_TOOLS[n]:
+        if tool not in out:
+          out.append(tool)
+    replacement = f"tools: {', '.join(out)}" if out else "tools:"
+  elif target == "antigravity":
+    out = []
+    for n in names:
+      for tool in ANTIGRAVITY_TOOLS[n]:
+        if tool not in out:
+          out.append(tool)
+    replacement = "tools:" + "".join(f"\n  - {tool}" for tool in out) if out else "tools: []"
+  else:
+    raise ToolMappingError(f"destino desconocido: {target}")
+  return text.replace(line, replacement, 1)
+
+
 # --- Inventario --------------------------------------------------------------
 
 def inventory() -> dict[str, dict[str, Asset]]:
@@ -240,13 +311,13 @@ def render(selection: Selection, targets: tuple[str, ...] | list[str] = TARGETS,
         out[f"{TARGET_ROOTS[t]}/skills/{name}/{rel}"] = data
 
   for name in sorted(selection.agents):
-    data = assets["agent"][name].source.read_bytes()
+    text = assets["agent"][name].source.read_text(encoding="utf-8")
     if "antigravity" in targets:
-      out[f".agents/agents/{name}.md"] = data
+      out[f".agents/agents/{name}.md"] = translate_tools(text, "antigravity").encode("utf-8")
     if "claude" in targets:
-      out[f".claude/agents/{name}.md"] = data
+      out[f".claude/agents/{name}.md"] = translate_tools(text, "claude").encode("utf-8")
     if "vscode" in targets:
-      out[f".github/agents/{name}.agent.md"] = data
+      out[f".github/agents/{name}.agent.md"] = translate_tools(text, "vscode").encode("utf-8")
 
   for name in sorted(selection.rules):
     data = assets["rule"][name].source.read_bytes()

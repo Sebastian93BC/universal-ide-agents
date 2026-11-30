@@ -1,7 +1,11 @@
 ---
 name: implementer
 description: Ingeniero de Implementación Disciplinada. Ejecuta planes aprobados (donde indique el AGENTS.md del proyecto), aplica cambios quirúrgicos respetando los invariantes de ingeniería de datos, ejecuta validadores estáticos y documenta el walkthrough final.
-tools: ["read", "search", "edit", "execute"]
+tools:
+  - view_file
+  - grep_search
+  - replace_file_content
+  - run_command
 ---
 
 # Implementer Agent — Ejecución Quirúrgica y Verificación

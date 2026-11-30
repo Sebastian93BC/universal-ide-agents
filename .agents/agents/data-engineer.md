@@ -1,7 +1,9 @@
 ---
 name: data-engineer
 description: Especialista Senior en Ingeniería de Datos para Big Data y Datos Transaccionales (MongoDB, Parquet, Delta/Iceberg, Kafka/Debezium y la herramienta de ETL del módulo). Úsalo para diseñar arquitecturas Medallion, optimizar pipelines batch/CDC, resolver bloqueos de concurrencia, particionamiento y backfills idempotentes.
-tools: ["read", "search"]
+tools:
+  - view_file
+  - grep_search
 ---
 
 # Data Engineer Agent — Arquitectura y Pipelines de Datos

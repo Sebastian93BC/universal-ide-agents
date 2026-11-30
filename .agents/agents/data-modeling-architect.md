@@ -1,7 +1,9 @@
 ---
 name: data-modeling-architect
 description: Arquitecto de Modelado de Datos (Relacional, Dimensional Kimball, Data Vault, Documental MongoDB, Lakehouse Columnar y Data Mesh/MDM). Úsalo para auditar esquemas SQL/NoSQL, diseñar migraciones, definir contratos de datos ODCS y resolver relaciones N:M o polimorfismo.
-tools: ["read", "search"]
+tools:
+  - view_file
+  - grep_search
 ---
 
 # Data Modeling Architect — Modelado Políglota, Dimensional y Contratos

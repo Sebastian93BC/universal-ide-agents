@@ -1,7 +1,10 @@
 ---
 name: docs-steward
 description: Guardián de Documentación Técnica, Catálogos de Activos, CHANGELOG y Diagramas SVG. Mantiene sincronizados README.md, AGENTS.md, CLAUDE.md y docs/ prohibiendo estrictamente el uso de Mermaid.
-tools: ["read", "search", "edit"]
+tools:
+  - view_file
+  - grep_search
+  - replace_file_content
 ---
 
 # Documentation Steward — Gobernanza Documental y Diagramación SVG

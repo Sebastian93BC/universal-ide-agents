@@ -86,6 +86,41 @@ def check_agents_md(root: Path) -> list[str]:
   return problems
 
 
+def _declared_tools(text: str, fmt: str) -> list[str]:
+  """Nombres de `tools` en el frontmatter. fmt: 'claude' (línea separada por comas) o 'antigravity' (lista YAML)."""
+  fm = uia_lib.FRONTMATTER_RE.match(text)
+  if not fm:
+    return []
+  lines = fm.group(1).splitlines()
+  names: list[str] = []
+  for i, line in enumerate(lines):
+    if not line.startswith("tools:"):
+      continue
+    if fmt == "claude":
+      names = [n.strip() for n in line[len("tools:"):].split(",") if n.strip()]
+    else:
+      for item in lines[i + 1:]:
+        if item.startswith("  - "):
+          names.append(item[4:].strip())
+        else:
+          break
+  return names
+
+
+def check_agent_tools(root: Path) -> list[str]:
+  """Los `tools` de cada IDE deben ser nombres que ese IDE reconoce."""
+  problems = []
+  for path in sorted((root / ".claude/agents").glob("*.md")):
+    for name in _declared_tools(path.read_text(encoding="utf-8"), "claude"):
+      if name not in uia_lib.CLAUDE_KNOWN_TOOLS:
+        problems.append(f"{path.relative_to(root)}: '{name}' no es un nombre de Claude Code (el agente arrancaría sin herramientas)")
+  for path in sorted((root / ".agents/agents").glob("*.md")):
+    for name in _declared_tools(path.read_text(encoding="utf-8"), "antigravity"):
+      if name not in uia_lib.ANTIGRAVITY_KNOWN_TOOLS:
+        problems.append(f"{path.relative_to(root)}: '{name}' no está en los identificadores documentados de Antigravity")
+  return problems
+
+
 def check_skill_names(root: Path) -> list[str]:
   problems = []
   for top in (".agents", ".claude", ".github"):
@@ -206,6 +241,7 @@ def run_repo(report: Report) -> None:
   report.check("punteros de una línea", check_pointers(REPO, ["CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"], required=True))
   report.check("AGENTS.md dentro del tope", check_agents_md(REPO))
   report.check("name de skill igual a carpeta", check_skill_names(REPO))
+  report.check("tools de los agentes válidos en cada IDE", check_agent_tools(REPO))
   report.check("perfiles resolubles", check_profiles())
   problems, warnings = check_docs_indexed()
   report.check("documentos indexados y enlaces vivos", problems, warnings)
@@ -257,6 +293,7 @@ def run_project(report: Report, project: Path) -> None:
   report.check("punteros de una línea", check_pointers(project, ["CLAUDE.md", "GEMINI.md"], required=False))
   report.check("AGENTS.md dentro del tope", check_agents_md(project))
   report.check("name de skill igual a carpeta", check_skill_names(project))
+  report.check("tools de los agentes válidos en cada IDE", check_agent_tools(project))
   report.check("sin copias de conflicto (SKILL 2.md)", check_sync_duplicates(project, (".agents", ".claude", ".github")))
 
 
