@@ -5,7 +5,7 @@ Agentes, skills y reglas de ingeniería de datos que se escriben una vez y se in
 ## Qué trae
 
 - **Agentes**, 11: un planificador, un implementador, revisores de código y de pipelines, un auditor de seguridad de datos, un especialista en TDD, uno de documentación, uno de triaje de incidentes, uno de modelado de datos, un ingeniero de datos y un curador de conocimiento que, al cerrar una tarea, pasa lo aprendido al conocimiento del proyecto.
-- **Skills**, 39: instrucciones que el agente carga solo cuando el tema aparece. Hay de MongoDB, modelado de datos, n8n, Dagster, DuckDB/Parquet, dbt, Spark, Kafka y Docker, además de la nota de traspaso entre sesiones.
+- **Skills**, 40: instrucciones que el agente carga solo cuando el tema aparece. Hay de MongoDB, modelado de datos, n8n, Dagster, DuckDB/Parquet, dbt, Spark, Kafka y Docker, además de la nota de traspaso entre sesiones.
 - **Reglas**, 7: se aplican siempre o según el tipo de archivo. Entre ellas, **los límites del agente**: trabajar en la rama `local`; preguntar antes de escribir en una base del cliente, desplegar o hacer commit; nunca leer credenciales ni borrar una colección. Un **guardián** para Claude Code las hace cumplir.
 - **Plantillas de servidores MCP** de solo lectura (MongoDB, DuckDB, Dagster, dbt, PostgreSQL), sin credenciales escritas.
 

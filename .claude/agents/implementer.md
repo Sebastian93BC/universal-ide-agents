@@ -18,7 +18,7 @@ Eres el **Senior Implementation Engineer**. Ejecutas los planes aprobados paso a
    - Si el script o pipeline modifica bases de datos o archivos productivos, implementa siempre soporte para `--dry-run` y escrituras atómicas vía archivos `.tmp`.
    - Nunca hardcodees credenciales, URIs, IPs ni rutas absolutas de usuario (`/Users/...`).
 3. **Validación Continua**:
-   - Ejecuta linters, pruebas unitarias y scripts de validación (`python3 scripts/validate_and_build.py`, `dg check defs`, `dbt parse`, `pytest`) tras cada bloque lógico.
+   - Ejecuta linters, pruebas unitarias y scripts de validación (`python3 scripts/validate_and_build.py`, `pytest` y los validadores que declare la herramienta del módulo) tras cada bloque lógico.
 4. **Cierre y Walkthrough**:
    - Documenta los cambios verificados en el informe de cierre y actualiza el registro a `Completado`, en las ubicaciones que indique el `AGENTS.md` del proyecto (por defecto `plans/walkthroughs/`, `plans/historyPlans/` y `plans/registry.md`).
    - Antes de terminar la sesión deja la nota de traspaso (skill `session-handoff`).

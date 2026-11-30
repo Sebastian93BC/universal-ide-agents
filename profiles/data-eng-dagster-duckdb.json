@@ -1,15 +1,23 @@
 {
   "profileId": "data-eng-dagster-duckdb",
   "description": "Herramienta de ETL Dagster con DuckDB y Parquet (Medallion) sobre la base de datos, con MongoDB como capa de publicación.",
-  "extends": ["data-eng-base"],
+  "extends": [
+    "data-eng-base"
+  ],
   "skills": [
     "dagster-asset-architecture",
     "dagster-duckdb-dbt-integration",
     "medallion-safety-guards",
     "duckdb-parquet-optimization",
     "ducklake-medallion-architecture",
-    "mongodb-to-duckdb-cdc-offload"
+    "mongodb-to-duckdb-cdc-offload",
+    "dagster-dbt-verification"
   ],
-  "rules": ["duckdb-dagster-dbt-invariants"],
-  "mcpTemplates": ["dagster", "duckdb"]
+  "rules": [
+    "duckdb-dagster-dbt-invariants"
+  ],
+  "mcpTemplates": [
+    "dagster",
+    "duckdb"
+  ]
 }

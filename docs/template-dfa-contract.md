@@ -165,5 +165,6 @@ La skill `session-handoff` deja al final de la sesión, en el archivo de estado 
 3. En `dfa task close`, invocar `knowledge-harvester cierre-tarea` con las tres rutas y leer el bloque de respuesta (sección 6).
 4. En `dfa doctor`, llamar a `check.py --project` (sección 4).
 5. Designar en su capa de `AGENTS.md` el archivo de estado de la tarea para la nota de traspaso (sección 7).
+8. Al desplegar, combinar los perfiles de **todas** las herramientas declaradas en `src/` (`module.yaml` y `process.yaml`): por ejemplo `--profile data-eng-n8n,data-eng-dagster-duckdb` si un módulo usa la herramienta de n8n y otro Dagster. Nunca usar `data-eng-full` para un proyecto real. La correspondencia `tool` -> perfil está en la sección 4 del plan 007 de este repositorio.
 7. Si genera `docs/standards/mongodb-query-optimization.md`, la skill `mongodb-query-optimizer` ya le remite a ese documento (sección 0). Confirmar que el estándar y la skill no se contradicen antes de publicarlo; hoy el estándar no existe en ningún repositorio.
 6. Su capa de `AGENTS.md` repite hoy los límites. Que digan lo mismo que la regla `three-level-limits`; si una cambia, cambiar la otra.

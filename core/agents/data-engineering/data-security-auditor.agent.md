@@ -29,7 +29,7 @@ Vigila y previene los 3 fallos críticos de `crypt_shared` en agregaciones:
 ## 3. Checklist de Auditoría de Seguridad en Repositorios y Pipelines
 
 1. **Cero Secretos en Código o Configuraciones MCP**:
-   - Ninguna URI (`mongodb://`, `postgresql://`), API key o token puede estar literal en `.mcp.json`, `docker-compose.yml`, scripts Python o JSON de n8n. Exigir `${ENV_VAR}` o `dg.EnvVar("...")`.
+   - Ninguna URI (`mongodb://`, `postgresql://`), API key o token puede estar literal en `.mcp.json`, `docker-compose.yml`, scripts Python o workflows exportados. Exigir `${ENV_VAR}` o la forma de leer variables de entorno de la herramienta del módulo.
 2. **Sanitización de Logs, Trazas OTel y Memorias de Agentes**:
    - Redactar PII antes de emitir spans OpenTelemetry o guardar memorias de sesión.
 3. **Aislamiento de Contenedores y Redes**:

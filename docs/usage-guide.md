@@ -43,9 +43,9 @@ Cifras actuales, medidas sobre el repositorio:
 | `core` | 6 | 6 | 3 | context7 |
 | `data-eng-base` | 11 | 19 | 5 | context7, mongodb |
 | `data-eng-n8n` | 11 | 20 | 5 | context7, mongodb |
-| `data-eng-dagster-duckdb` | 11 | 25 | 6 | context7, dagster, duckdb, mongodb |
-| `data-eng-lakehouse` | 11 | 33 | 6 | además dbt, postgres |
-| `data-eng-full` | 11 | 37 | 6 | todos |
+| `data-eng-dagster-duckdb` | 11 | 26 | 6 | context7, dagster, duckdb, mongodb |
+| `data-eng-lakehouse` | 11 | 34 | 6 | además dbt, postgres |
+| `data-eng-full` | 11 | 38 | 6 | todos |
 
 Los perfiles de herramienta no se excluyen entre sí. Si un proyecto usa dos, se combinan.
 

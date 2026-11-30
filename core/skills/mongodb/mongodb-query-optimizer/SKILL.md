@@ -14,7 +14,7 @@ description: Optimización de consultas y pipelines de agregación en MongoDB. C
 Si el proyecto tiene `docs/standards/mongodb-query-optimization.md`, ese documento manda. Léelo antes de proponer un índice o cambiar una consulta, y si esta skill dice algo distinto, sigue el del proyecto y dilo en la respuesta. Esta skill es la guía general; no sustituye a los estándares del proyecto.
 
 ## 1. Diagnóstico antes de optimizar
-No propongas un índice sin medir. Con los comandos de solo lectura:
+No propongas un índice sin medir. Cada índice acelera lecturas pero encarece las escrituras y ocupa memoria. Con los comandos de solo lectura:
 
 - **Plan de ejecución**: `db.<coleccion>.find(filtro).explain("executionStats")`. Compara `totalDocsExamined` con `nReturned`: si examina mucho más de lo que devuelve, hay un problema de índice. Busca `COLLSCAN`, `FETCH` sobre muchos documentos y `SORT` en memoria.
 - **Operaciones en curso**: `db.currentOp({ "secs_running": { $gt: 5 } })` muestra lo que lleva más de cinco segundos. Revisa el plan de esas consultas antes de crear nada.
@@ -23,12 +23,14 @@ No propongas un índice sin medir. Con los comandos de solo lectura:
 
 Una lectura de `$indexStats` es un contador desde el último reinicio del servidor, no un histórico: no concluyas que un índice sobra sin confirmar ese periodo.
 
+En la base dummy de `local` el plan de una consulta sí se puede ver, pero la duración no es representativa: las muestras no tienen el volumen real. Mide el volumen con `stats()` o `$collStats` antes de concluir nada sobre tiempos.
+
 ## 2. Regla ESR (Equality -> Sort -> Range) + Covered Queries
 
 1. **Orden de Claves en Índices Compuestos**:
    - **E (Equality)**: Campos con predicado exacto (`{ status: "ACTIVE", tenantId: 10 }`).
    - **S (Sort)**: Campos de ordenamiento (`{ createdAt: -1 }`) — evita la etapa `SORT` en memoria (límite 100 MB sin `allowDiskUse`).
-   - **R (Range)**: Campos con `$gte`, `$lte`, `$in` de alta cardinalidad o `$ne`.
+   - **R (Range)**: Campos con `$gte`, `$lte` o `$in`, como indica `docs/standards/mongodb-query-optimization.md`.
 2. **Covered Queries en Clusters Sharded (`PROJECTION_COVERED` + `SHARDING_FILTER`)**:
    - Si después de `$match` colocas `$addFields`, `$set` o `$lookup` antes de `$project`, el optimizador de MongoDB pierde la capacidad de cubrir la consulta con el índice y ejecuta un `FETCH` completo desde disco.
    - **Patrón obligatorio**:

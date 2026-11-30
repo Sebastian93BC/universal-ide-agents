@@ -22,7 +22,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 
 ---
 
-## 2. Catálogo de 39 Skills Modulares (`SKILL.md`)
+## 2. Catálogo de 40 Skills Modulares (`SKILL.md`)
 
 | Categoría | Skill (`core/skills/<cat>/<name>/SKILL.md`) | Tecnologías y Problemas que Resuelve |
 | :--- | :--- | :--- |
@@ -38,6 +38,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 | **DuckDB, Lakehouse & Streaming CDC** | `pyspark-delta-iceberg-lakehouse` | Escala distribuida (`>250 GB`): *Liquid Clustering* / *Hidden Partitioning*, *AQE* obligatorio, prohibición de `.cache()`, *Deletion Vectors* y *CDF*. |
 | **DuckDB, Lakehouse & Streaming CDC** | `kafka-debezium-cdc-streaming` | CDC basado en logs (WAL/Oplog), particionado por PK, `tombstones.on.delete`, Schema Registry `BACKWARD_TRANSITIVE`, *Outbox Pattern* y *DLQ*. |
 | **Dagster & Orquestación** | `dagster-asset-architecture` | Software-Defined Assets, `dg.EnvVar` vs `os.getenv`, `dg check defs`, `DailyPartitionsDefinition` y `AssetChecks` con `blocking=True`. |
+| **Dagster & Orquestación** | `dagster-dbt-verification` | Comandos de verificación (`dg check defs`, `dbt parse`), backfill particionado, concurrencia de escritura sobre DuckDB y criterios de revisión. Solo con el perfil de Dagster. |
 | **Dagster & Orquestación** | `dagster-duckdb-dbt-integration` | Coordinación `dagster-dbt`, serialización `concurrency_key: duckdb_single_writer` y mapeo `partition_time_window` -> `--vars`. |
 | **Dagster & Orquestación** | `medallion-safety-guards` | Implementación de los **5 Medallion Safety Guards** (Freshness/Lag, Concurrency `.tmp`, Lineage Consistency, Row Regression `0.98`, Dry-Run Judge). |
 | **Dagster & Orquestación** | `airflow-dagster-interoperability` | Equivalencia arquitectónica entre Dagster y Apache Airflow 2.8+/3.x (TaskFlow `@task`, Datasets, `Astronomer Cosmos` para dbt, Pools). |
