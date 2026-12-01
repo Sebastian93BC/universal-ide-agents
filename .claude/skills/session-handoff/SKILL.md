@@ -17,26 +17,29 @@ Si la tarea se cerró en esta sesión, no hace falta nota: el cierre ya deja el 
 
 ## Dónde
 
-En el archivo de estado de la tarea activa: el que designe la capa de la plantilla o del proyecto en `AGENTS.md` (en los proyectos de `template-data-flow-automation`, el plan de la tarea). Si `AGENTS.md` no designa ninguno, pregunta una vez dónde va y usa esa respuesta. No crees archivos nuevos para la nota ni la dejes en la memoria del IDE.
+**Si el `AGENTS.md` del proyecto designa la sección y el orden de la nota, usa esos.** Es lo que manda: el proyecto sabe dónde mira su equipo y sus IDE. Si no hay indicación, el archivo es el `plan.md` de la tarea activa (en los proyectos de `template-data-flow-automation`), y la nota va en la forma por defecto de abajo. Si ni siquiera hay tarea activa, pregunta una vez dónde va y usa esa respuesta. No crees archivos nuevos para la nota ni la dejes en la memoria del IDE.
 
 ## Formato
 
-Una sección al final del archivo, la más reciente arriba dentro de ella:
+Sin indicación del `AGENTS.md` del proyecto, una sección `## Traspaso` al final del archivo. Cada sesión añade una entrada **al final**: es el orden de un registro que se añade, y la entrada más reciente es la última.
 
 ```markdown
 ## Traspaso
 
 ### AAAA-MM-DD · <IDE>
 Dónde quedó: <qué está hecho y verificado, qué está a medias y en qué archivo>.
-Decidido: <decisiones tomadas en la sesión, con quién y por qué; incluye lo rechazado>.
+Decidido: <decisiones tomadas en la sesión, con quién y por qué>.
+Descartado: <alternativas o cambios rechazados, con la razón; o "nada">.
 Siguiente paso: <la próxima acción concreta y cómo se comprueba>.
 Abierto: <preguntas sin responder, o "nada">.
 ```
 
+Si el `AGENTS.md` designa otra sección, el campo "Dónde quedó" o el orden, la nota sigue esa forma y estos campos se le adaptan; lo que no cambie se mantiene igual.
+
 ## Reglas
 
 1. **Un párrafo por campo, sin relleno.** Lo que no cambió no se repite.
-2. **Lo rechazado también se escribe.** Es lo que el otro IDE no puede adivinar.
+2. **Lo descartado siempre va en su campo**, aunque sea "nada". Es lo que el otro IDE no puede adivinar.
 3. **Solo hechos comprobados.** Lo que no verificaste se marca como `[INFERIDO]`.
 4. **Sin secretos.** Ni valores de `.env`, ni tokens, ni cadenas de conexión.
-5. **Al empezar una sesión**, lee la última nota de traspaso de la tarea antes de proponer nada.
+5. **Al retomar una tarea**, en este IDE o en otro, lee la última entrada de la nota antes de afirmar en qué estado está.

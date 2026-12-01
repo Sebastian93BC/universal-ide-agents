@@ -15,6 +15,7 @@ This file follows Semantic Versioning and records meaningful changes to the shar
 - **Neutral base agents.** The seven agents of the base profile no longer name Dagster, dbt, DuckDB, PySpark, Airflow or n8n. Each agent reads the tool declared by the module (`module.yaml`) and asks when none is declared.
 - **Tool-specific content moved to profile skills.** Dagster and dbt verification (`dg check defs`, `dbt parse`, backfills, DuckDB write concurrency) is in the new skill `dagster-dbt-verification`, which only the Dagster profile receives. n8n content (Always Output Data with `$merge`/`$out`, `$expr` with `$dateFromString`) is in `n8n-workflow-engineering`, section 3.
 - **`mongodb-query-optimizer`** aligned with the project standard `docs/standards/mongodb-query-optimization.md`: diagnostics, ESR operators, cost of indexes and the dummy-base rule. Index on moving windows removed; see `mongodb-rolling-window-precalc`.
+- **Handoff note follows the project's `AGENTS.md`.** `session-handoff` defers to the section and order that the project's `AGENTS.md` designates. Without one, the default form puts the latest entry last and always has a `Descartado:` field; resuming a task reads the last entry first.
 - **Single branch.** `main` replaces `development`, `quality` and `production`.
 
 ### Added
