@@ -18,7 +18,7 @@ Se conecta desde `.claude/settings.json` del proyecto:
 
   "hooks": {"PreToolUse": [{"matcher": "Bash|Read|Grep|Edit|Write|MultiEdit|NotebookEdit",
     "hooks": [{"type": "command",
-      "command": "python3 \\"$CLAUDE_PROJECT_DIR\\"/.claude/hooks/universal-ide-agents-guard.py"}]}]}
+      "command": "[ ! -f \\"$CLAUDE_PROJECT_DIR/.claude/hooks/universal-ide-agents-guard.py\\" ] || python3 \\"$CLAUDE_PROJECT_DIR\\"/.claude/hooks/universal-ide-agents-guard.py"}]}]}
 """
 
 from __future__ import annotations

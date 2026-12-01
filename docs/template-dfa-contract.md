@@ -114,13 +114,15 @@ La regla `three-level-limits` tiene siete límites y cada uno se comprueba en `.
       {
         "matcher": "Bash|Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
-          {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/universal-ide-agents-guard.py"}
+          {"type": "command", "command": "[ ! -f \"$CLAUDE_PROJECT_DIR/.claude/hooks/universal-ide-agents-guard.py\" ] || python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/universal-ide-agents-guard.py"}
         ]
       }
     ]
   }
 }
 ```
+
+El comando comprueba primero que el script existe. En un proyecto recién generado, antes de desplegar la capa, el script no existe: sin esa comprobación, `python3` falla en cada llamada a una herramienta y el agente queda bloqueado. Con el archivo ausente, el comando no hace nada y sale con código 0. Con el archivo presente, la parte `||` ejecuta el guardián.
 
 El guardián es una segunda capa, no una frontera: la frontera es que el agente no tenga el secreto (modelo "usar sin leer", decisión T30 de la plantilla).
 
