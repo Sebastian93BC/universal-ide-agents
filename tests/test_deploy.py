@@ -62,7 +62,8 @@ class DeployTest(unittest.TestCase):
   def test_perfil_n8n_filtra_de_verdad(self):
     self.deploy("--profile", "data-eng-n8n")
     skills = {p.name for p in (self.project / ".claude/skills").iterdir()}
-    self.assertIn("n8n-workflow-engineering", skills)
+    self.assertNotIn("n8n-workflow-engineering", skills)  # lo de n8n lo aporta el proyecto (plan 013)
+    self.assertNotIn("subagent-orchestration-patterns", skills)
     self.assertIn("mongodb-query-optimizer", skills)
     self.assertIn("sql-to-nosql-modeling", skills)
     self.assertIn("session-handoff", skills)
@@ -79,22 +80,22 @@ class DeployTest(unittest.TestCase):
     self.assertTrue((self.project / ".claude/hooks/universal-ide-agents-guard.py").is_file())
 
   def test_cambiar_de_perfil_borra_lo_que_ya_no_toca(self):
-    self.deploy("--profile", "data-eng-n8n")
-    code, out = self.deploy("--profile", "data-eng-dagster-duckdb")
+    self.deploy("--profile", "data-eng-dagster-duckdb")
+    code, out = self.deploy("--profile", "data-eng-n8n")
     self.assertEqual(code, 0, out)
-    self.assertFalse((self.project / ".claude/skills/n8n-workflow-engineering").exists())
-    self.assertTrue((self.project / ".claude/skills/dagster-asset-architecture/SKILL.md").is_file())
+    self.assertFalse((self.project / ".claude/skills/dagster-asset-architecture").exists())
+    self.assertTrue((self.project / ".claude/skills/mongodb-query-optimizer/SKILL.md").is_file())
 
   def test_perfiles_combinados(self):
     code, out = self.deploy("--profile", "data-eng-n8n,data-eng-dagster-duckdb")
     self.assertEqual(code, 0, out)
-    for skill in ("n8n-workflow-engineering", "dagster-asset-architecture"):
+    for skill in ("mongodb-query-optimizer", "dagster-asset-architecture"):
       self.assertTrue((self.project / ".agents/skills" / skill / "SKILL.md").is_file())
 
   def test_conflicto_con_archivo_ajeno_no_escribe_nada(self):
-    foreign = self.project / ".claude/skills/n8n-workflow-engineering/SKILL.md"
+    foreign = self.project / ".claude/skills/mongodb-query-optimizer/SKILL.md"
     foreign.parent.mkdir(parents=True)
-    foreign.write_text("---\nname: n8n-workflow-engineering\ndescription: propia\n---\n")
+    foreign.write_text("---\nname: mongodb-query-optimizer\ndescription: propia\n---\n")
     before = snapshot(self.project)
     code, out = self.deploy("--profile", "data-eng-n8n")
     self.assertEqual(code, 2, out)

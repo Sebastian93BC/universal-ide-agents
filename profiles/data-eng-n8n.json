@@ -1,6 +1,5 @@
 {
   "profileId": "data-eng-n8n",
-  "description": "Herramienta de ETL n8n (Hub-and-Spoke sin estado) sobre la base de datos: añade solo la skill de n8n.",
-  "extends": ["data-eng-base"],
-  "skills": ["n8n-workflow-engineering"]
+  "description": "Proyectos con n8n como herramienta de ETL. Hoy igual que data-eng-base: todo lo de n8n (blueprint, generación, nombres, despliegue) lo aporta el proyecto, y esta capa no lo repite.",
+  "extends": ["data-eng-base"]
 }

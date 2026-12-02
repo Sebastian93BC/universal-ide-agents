@@ -21,7 +21,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 
 ---
 
-## 2. Catálogo de 41 Skills Modulares (`SKILL.md`)
+## 2. Catálogo de 42 Skills Modulares (`SKILL.md`)
 
 | Categoría | Skill (`core/skills/<cat>/<name>/SKILL.md`) | Tecnologías y Problemas que Resuelve |
 | :--- | :--- | :--- |
@@ -55,10 +55,11 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 | **Modelado de Datos & MDM** | `data-mesh-and-mdm-governance` | Algoritmo tripartito de consolidación `2:1` sin pérdida contable (*Safe Delete*, *Metadata Upgrade*, *Complex Merge*) y checklist *Data as a Product*. |
 | **Automatización, Infra & Core** | `parallel-processing-patterns` | Clientes BD *fork-safe* por worker, particionado por cubetas sin colisión, *bounded batching* y dimensionamiento de pools. |
 | **Automatización, Infra & Core** | `docker-data-stack` | Regla del 75% de RAM contra OOM (`exit 137`), `service_healthy` real, persistencia de volúmenes y cero secretos en capas Docker. |
-| **Automatización, Infra & Core** | `n8n-workflow-engineering` | Orquestación *Hub-and-Spoke* sin estado, directivas `@only:dev`/`@only:n8n` y checklist de validación estática `S01..S05`. |
+| **Automatización, Infra & Core** | `n8n-workflow-engineering` | Orquestación *Hub-and-Spoke* sin estado, directivas `@only:dev`/`@only:n8n` y checklist de validación estática `S01..S05`. Solo en `data-eng-full`: en los proyectos de la plantilla, lo de n8n lo aporta su propia herramienta, no esta capa. |
 | **Automatización, Infra & Core** | `ml-inference-pipeline-safety` | Prohibición de `fit_transform` en producción, serialización de `sklearn.pipeline.Pipeline` con `joblib` y validación de contrato de features. |
 | **Automatización, Infra & Core** | `otel-pipeline-observability` | Jerarquía de 3 niveles de Spans OpenTelemetry (`Módulo -> Proceso -> Operación`), sanitización PII y paneles Sistema vs Calidad. |
-| **Automatización, Infra & Core** | `subagent-orchestration-patterns` | Los 5 patrones de orquestación multi-agente y aislamiento de contexto (*Context Engineering*). |
+| **Automatización, Infra & Core** | `subagent-orchestration-patterns` | Los 5 patrones de orquestación multi-agente y aislamiento de contexto (*Context Engineering*). Solo en `data-eng-full`: los proyectos no usan subagentes por defecto. |
+| **Core** | `evidence-verification` | Protocolo de evidencia para revisiones: `[VERIFICADO]`/`[INFERIDO]` y `DEFECTO`/`CONDICIONAL`/`ENDURECIMIENTO`/`PROPUESTA`. Se carga al revisar, no en planes ni en el trabajo normal (antes era una regla siempre activa). |
 | **Core** | `task-plan` | Pautas para el plan que escribe el propio IDE: la forma y el lugar son de la guía del proyecto (en la plantilla, "El plan de la tarea" de `naming-and-structure.md`); con preguntas que cambian el camino, pregunta y espera; registra la tarea cuando lo diga el `AGENTS.md`. Sustituye al agente `planner`. |
 | **Core** | `session-handoff` | Nota de traspaso al cerrar una sesión: dónde quedó, qué se decidió (incluido lo rechazado), siguiente paso y preguntas abiertas, escrita en la tarea para la siguiente sesión o el otro IDE. |
 | **Core** | `universal-ide-agents-usage` | Cómo instalar, desplegar, verificar, actualizar y quitar la capa cuando está como submódulo en el proyecto: perfiles, conflictos y qué no tocar. Se despliega con cualquier perfil. |
@@ -71,7 +72,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 
 ## 3. Reglas, Perfiles, Hook, MCP y Playbooks
 
-- **Reglas (`core/rules/`)**: núcleo `diagramming-svg`, `evidence-verification` y `three-level-limits` (siete límites en tres niveles, cada uno con su comprobación en el guardián); ingeniería de datos `mongodb-bson-and-merge-invariants`, `duckdb-dagster-dbt-invariants` y `python-env-and-pipeline-safety`; hub `planning-and-versioning`.
+- **Reglas (`core/rules/`)**: núcleo `diagramming-svg` y `three-level-limits` (siete límites en tres niveles, cada uno con su comprobación en el guardián); ingeniería de datos `mongodb-bson-and-merge-invariants`, `duckdb-dagster-dbt-invariants` y `python-env-and-pipeline-safety`; hub `planning-and-versioning`.
 - **Hook (`core/hooks/`)**: `universal-ide-agents-guard.py`, guardián `PreToolUse` de Claude Code que aplica `three-level-limits`. Se despliega en `.claude/hooks/` y lo conecta el `.claude/settings.json` del proyecto.
 - **Perfiles de despliegue (`profiles/`)**: `core`, `data-eng-base` (núcleo, MongoDB y modelado, sin herramienta de ETL), `data-eng-n8n`, `data-eng-dagster-duckdb`, `data-eng-lakehouse` y `data-eng-full`. Detalle en [multi-ide-consumption.md](./multi-ide-consumption.md), sección 2.
 - **Catálogo y plantillas MCP**: [core/mcp/catalog.md](../core/mcp/catalog.md) y `core/mcp/templates/data-eng-full.mcp.json`, filtrada por perfil al desplegar.

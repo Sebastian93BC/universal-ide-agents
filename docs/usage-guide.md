@@ -31,7 +31,7 @@ El perfil decide qué se copia. Cada perfil extiende a los anteriores:
 | :--- | :--- | :--- |
 | `core` | Agentes y skills del núcleo, reglas básicas y los límites del agente. | Cualquier proyecto, sin datos. |
 | `data-eng-base` | `core` más MongoDB y modelado de datos. Sin herramienta de orquestación. | Proyecto de datos sin herramienta todavía. Es el valor por defecto. |
-| `data-eng-n8n` | `data-eng-base` más la skill de n8n. | Proyecto que orquesta con n8n. |
+| `data-eng-n8n` | Lo mismo que `data-eng-base`: lo de n8n lo aporta el proyecto, no esta capa. | Proyecto que orquesta con n8n. |
 | `data-eng-dagster-duckdb` | `data-eng-base` más Dagster, DuckDB, Parquet y las guardas Medallion. | Proyecto que orquesta con Dagster y DuckDB. |
 | `data-eng-lakehouse` | `data-eng-dagster-duckdb` más dbt, Spark, Kafka y Airflow. | Lakehouse completo. |
 | `data-eng-full` | Todo lo anterior. | Explorar. No es para un proyecto real. |
@@ -40,12 +40,12 @@ Cifras actuales, medidas sobre el repositorio:
 
 | Perfil | Agentes | Skills | Reglas | Servidores MCP |
 | :--- | :---: | :---: | :---: | :--- |
-| `core` | 5 | 7 | 3 | context7 |
-| `data-eng-base` | 10 | 20 | 5 | context7, mongodb |
-| `data-eng-n8n` | 10 | 21 | 5 | context7, mongodb |
-| `data-eng-dagster-duckdb` | 10 | 27 | 6 | context7, dagster, duckdb, mongodb |
-| `data-eng-lakehouse` | 10 | 35 | 6 | además dbt, postgres |
-| `data-eng-full` | 10 | 39 | 6 | todos |
+| `core` | 5 | 7 | 2 | context7 |
+| `data-eng-base` | 10 | 20 | 4 | context7, mongodb |
+| `data-eng-n8n` | 10 | 20 | 4 | context7, mongodb |
+| `data-eng-dagster-duckdb` | 10 | 27 | 5 | context7, dagster, duckdb, mongodb |
+| `data-eng-lakehouse` | 10 | 35 | 5 | además dbt, postgres |
+| `data-eng-full` | 10 | 40 | 5 | todos |
 
 Los perfiles de herramienta no se excluyen entre sí. Si un proyecto usa dos, se combinan.
 

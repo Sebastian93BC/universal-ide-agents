@@ -18,6 +18,7 @@ This file follows Semantic Versioning and records meaningful changes to the shar
 - **Handoff note follows the project's `AGENTS.md`.** `session-handoff` defers to the section and order that the project's `AGENTS.md` designates. Without one, the default form puts the latest entry last and always has a `Descartado:` field; resuming a task reads the last entry first.
 - **Guard hook command safe before deploy.** The hook command in `docs/template-dfa-contract.md` (section 5) runs the guard only if the file exists. Before the layer is deployed, the old command exited with code 2 and blocked every tool call.
 - **Single branch.** `main` replaces `development`, `quality` and `production`.
+- **One owner per topic.** `evidence-verification` is no longer an always-on rule over every file: it is a skill (profile `core`) loaded for reviews. As a rule it shaped plans with tagged-finding tables nobody asked for, and a rule cannot be limited to reviews in Claude Code or Copilot. `n8n-workflow-engineering` leaves `data-eng-n8n`, which is now the same as `data-eng-base`: n8n conventions belong to the project's own n8n tooling. `subagent-orchestration-patterns` moves from `core` to `automation-infra`, so no project profile deploys it. Both remain in `data-eng-full`.
 
 ### Removed
 

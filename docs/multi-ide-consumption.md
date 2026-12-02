@@ -22,12 +22,12 @@ Ya no se despliegan `AGENTS.md`, `CLAUDE.md`, `.antigravity-instructions.md` (An
 
 | Perfil | Extiende | Añade |
 | :--- | :--- | :--- |
-| `core` | — | Agentes y skills del núcleo, reglas `diagramming-svg`, `evidence-verification` y `three-level-limits`; MCP `context7`. |
+| `core` | — | Agentes y skills del núcleo, reglas `diagramming-svg` y `three-level-limits`; MCP `context7`. |
 | `data-eng-base` | `core` | Agentes de ingeniería de datos, skills de MongoDB y de modelado, reglas de MongoDB y de entornos Python; MCP `mongodb`. |
-| `data-eng-n8n` | `data-eng-base` | `n8n-workflow-engineering`. |
+| `data-eng-n8n` | `data-eng-base` | Nada por ahora: lo de n8n lo aporta el proyecto, no esta capa. |
 | `data-eng-dagster-duckdb` | `data-eng-base` | Dagster, guardas Medallion, DuckDB/DuckLake, offload MongoDB a DuckDB; regla de DuckDB/Dagster/dbt; MCP `dagster` y `duckdb`. |
 | `data-eng-lakehouse` | `data-eng-dagster-duckdb` | dbt, PySpark/Delta/Iceberg, Kafka/Debezium, Airflow, triaje de incidentes; MCP `dbt` y `postgres`. |
-| `data-eng-full` | `data-eng-n8n`, `data-eng-lakehouse` | Docker, ML, procesamiento paralelo y todas las reglas. Para explorar, no para un proyecto real. |
+| `data-eng-full` | `data-eng-n8n`, `data-eng-lakehouse` | Docker, ML, procesamiento paralelo, `n8n-workflow-engineering`, `subagent-orchestration-patterns` y todas las reglas. Para explorar, no para un proyecto real. |
 
 Los perfiles se combinan: `--profile data-eng-n8n,data-eng-dagster-duckdb`. La categoría `hub` (`knowledge-harvester` como skill, `skill-creator`, `planning-and-versioning`) es de este repositorio y ningún perfil la despliega.
 
