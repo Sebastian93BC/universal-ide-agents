@@ -19,6 +19,7 @@ This file follows Semantic Versioning and records meaningful changes to the shar
 - **Guard hook command safe before deploy.** The hook command in `docs/template-dfa-contract.md` (section 5) runs the guard only if the file exists. Before the layer is deployed, the old command exited with code 2 and blocked every tool call.
 - **Single branch.** `main` replaces `development`, `quality` and `production`.
 - **One owner per topic.** `evidence-verification` is no longer an always-on rule over every file: it is a skill (profile `core`) loaded for reviews. As a rule it shaped plans with tagged-finding tables nobody asked for, and a rule cannot be limited to reviews in Claude Code or Copilot. `n8n-workflow-engineering` leaves `data-eng-n8n`, which is now the same as `data-eng-base`: n8n conventions belong to the project's own n8n tooling. `subagent-orchestration-patterns` moves from `core` to `automation-infra`, so no project profile deploys it. Both remain in `data-eng-full`.
+- **Guard: Docker.** The guard asks before `docker run` without `--rm` (removing such a container leaves orphan anonymous volumes) and before deleting volumes (`docker volume rm|remove|prune`, `docker system prune --volumes`, `docker compose down -v`), which also takes the local tool's volumes while it is stopped. Two new limits in `three-level-limits` (now nine).
 
 ### Removed
 

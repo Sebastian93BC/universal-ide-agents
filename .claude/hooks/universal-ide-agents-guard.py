@@ -6,7 +6,9 @@ Aplica las comprobaciones de la regla `three-level-limits`:
 - Nunca (deny): leer `.env`/`.env.*` (salvo `.env.example`), imprimir secretos,
   borrar colecciones o tablas.
 - Preguntar primero (ask): escribir en bases de ambientes del cliente,
-  desplegar, `git commit` / `git push`.
+  desplegar, `git commit` / `git push`, `docker run` sin `--rm` y borrar
+  volúmenes de Docker (`docker volume rm|remove|prune`,
+  `docker system prune --volumes`, `docker compose down -v`).
 - Siempre (ask si no se cumple): editar archivos solo en la rama `local`
   cuando esa rama existe.
 
@@ -77,6 +79,11 @@ GIT_WRITE_RE = re.compile(
     r"\bgit\b(?:\s+(?:-[Cc]\s+\S+|--?[A-Za-z][\w-]*(?:=\S+)?))*\s+(commit|push)\b"
 )
 
+# Docker: el binario al principio del segmento (con `sudo` delante o sin él), para no
+# confundirlo con un `docker run` citado dentro de un echo o de un texto.
+DOCKER_RE = re.compile(r"^(?:sudo\s+(?:-\S+\s+)*)?(docker-compose|docker)\s+(.*)$", re.S)
+RM_FLAGS = {"--rm", "--rm=true", "--rm=1"}
+
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 PATH_TOOLS = {"Read", "Grep", "Glob"} | EDIT_TOOLS
 
@@ -120,6 +127,30 @@ def _remote_db(command: str) -> str | None:
   if re.search(r"(?:mongosh|mongo|psql)\s+[^|;&]*\$", command):
     return "una URI tomada de una variable"
   return None
+
+
+def _docker_asks(command: str) -> list[str]:
+  """Contenedores que dejan volúmenes huérfanos y borrados de volúmenes."""
+  out: list[str] = []
+  for segment in _segments(command):
+    m = DOCKER_RE.match(segment)
+    if not m:
+      continue
+    binary, rest = m.groups()
+    words = rest.split()
+    if binary == "docker-compose":
+      words = ["compose", *words]
+    sub = [w for w in words if not w.startswith("-")]
+    if sub[:1] == ["run"] or sub[:2] == ["container", "run"]:
+      if not RM_FLAGS & set(words):
+        out.append("Preguntar primero: 'docker run' sin --rm deja volúmenes anónimos huérfanos cuando se borra el contenedor. Los temporales, con --rm.")
+    elif sub[:2] in (["volume", "rm"], ["volume", "remove"], ["volume", "prune"]):
+      out.append(f"Preguntar primero: 'docker volume {sub[1]}' borra volúmenes, también los de la herramienta local cuando está apagada.")
+    elif sub[:2] == ["system", "prune"] and "--volumes" in words:
+      out.append("Preguntar primero: 'docker system prune --volumes' borra volúmenes, también los de la herramienta local cuando está apagada.")
+    elif sub[:1] == ["compose"] and "down" in sub and ({"-v", "--volumes"} & set(words)):
+      out.append("Preguntar primero: 'docker compose down -v' borra los volúmenes del proyecto de compose.")
+  return out
 
 
 def _git(cwd: str, *args: str) -> str | None:
@@ -172,6 +203,7 @@ def evaluate(event: dict) -> tuple[str, str] | None:
       if m:
         ask.append(f"Preguntar primero: '{m.group(0)}' es un despliegue.")
         break
+    ask.extend(_docker_asks(command))
     m = GIT_WRITE_RE.search(command)
     if m:
       ask.append(f"Preguntar primero: 'git {m.group(1)}' lo decide el usuario.")

@@ -105,7 +105,7 @@ Los cambios en `AGENTS.md`, `CLAUDE.md` o `GEMINI.md` desde el último despliegu
 
 ## 5. El guardián de límites
 
-La regla `three-level-limits` tiene siete límites y cada uno se comprueba en `.claude/hooks/universal-ide-agents-guard.py`. El despliegue deja el script, pero conectarlo es cosa de `.claude/settings.json`, que es de la plantilla:
+La regla `three-level-limits` tiene nueve límites y cada uno se comprueba en `.claude/hooks/universal-ide-agents-guard.py`. El despliegue deja el script, pero conectarlo es cosa de `.claude/settings.json`, que es de la plantilla:
 
 ```json
 {

@@ -77,6 +77,30 @@ class PreguntarPrimeroTest(unittest.TestCase):
     for cmd in ("git status", "git log --oneline", "git diff"):
       self.assertIsNone(bash(cmd), cmd)
 
+  def test_contenedor_sin_rm(self):
+    # Plan 014: un contenedor sin --rm, al borrarse, deja volúmenes anónimos huérfanos.
+    for cmd in ("docker run -d mongo:7.0", "docker container run mongo", "docker run --rm=false mongo:7.0",
+                "docker run --rm alpine true && docker run -d mongo:7.0",
+                "sudo docker run --name m -p 27017:27017 mongo:7.0"):
+      result = bash(cmd)
+      self.assertEqual(decision(result), "ask", cmd)
+      self.assertIn("--rm", result[1], cmd)
+    for cmd in ("docker run --rm alpine true", "docker run --rm -it mongo:7.0 mongosh --help",
+                "docker container run --rm=true alpine true", "docker ps", "docker compose up -d",
+                "echo 'docker run sin rm' > notas.md"):
+      self.assertIsNone(bash(cmd), cmd)
+
+  def test_borrar_volumenes(self):
+    # Plan 014: borrar volúmenes se lleva también los de la herramienta local cuando está apagada.
+    for cmd in ("docker volume prune -f", "docker volume rm abc", "docker volume remove abc def",
+                "docker system prune -a --volumes", "docker compose down -v", "docker-compose down --volumes"):
+      result = bash(cmd)
+      self.assertEqual(decision(result), "ask", cmd)
+      self.assertIn("volúmenes", result[1], cmd)
+    for cmd in ("docker volume ls", "docker volume inspect abc", "docker system prune -f",
+                "docker compose down", "docker volume create datos"):
+      self.assertIsNone(bash(cmd), cmd)
+
 
 class SiempreTest(unittest.TestCase):
   def setUp(self) -> None:
