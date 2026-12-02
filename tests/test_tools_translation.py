@@ -59,18 +59,18 @@ class DeployHeadersTest(unittest.TestCase):
   def test_three_destinations_have_their_own_names(self):
     code, out = quiet(deploy.main, ["--profile", "core", str(self.project)])
     self.assertEqual(code, 0, out)
-    planner_claude = self.project / ".claude/agents/planner.md"
-    planner_ag = self.project / ".agents/agents/planner.md"
-    planner_vs = self.project / ".github/agents/planner.agent.md"
-    claude = tools_header(planner_claude, "claude")
+    reviewer_claude = self.project / ".claude/agents/code-reviewer.md"
+    reviewer_ag = self.project / ".agents/agents/code-reviewer.md"
+    reviewer_vs = self.project / ".github/agents/code-reviewer.agent.md"
+    claude = tools_header(reviewer_claude, "claude")
     self.assertTrue(claude)
     self.assertTrue(set(claude) <= uia_lib.CLAUDE_KNOWN_TOOLS, claude)
     self.assertIn("Read", claude)
     self.assertNotIn("read", claude)
-    ag = tools_header(planner_ag, "antigravity")
+    ag = tools_header(reviewer_ag, "antigravity")
     self.assertTrue(set(ag) <= uia_lib.ANTIGRAVITY_KNOWN_TOOLS, ag)
     self.assertIn("view_file", ag)
-    self.assertIn('"read"', planner_vs.read_text(encoding="utf-8"))
+    self.assertIn('"read"', reviewer_vs.read_text(encoding="utf-8"))
 
   def test_every_deployed_agent_header_is_valid(self):
     code, out = quiet(deploy.main, ["--profile", "data-eng-n8n", str(self.project)])
@@ -81,7 +81,7 @@ class DeployHeadersTest(unittest.TestCase):
 
   def test_verifier_catches_wrong_name(self):
     quiet(deploy.main, ["--profile", "core", str(self.project)])
-    target = self.project / ".claude/agents/planner.md"
+    target = self.project / ".claude/agents/code-reviewer.md"
     target.write_text(target.read_text(encoding="utf-8").replace("tools: Read", "tools: Lectura", 1), encoding="utf-8")
     problems = check.check_agent_tools(self.project)
     self.assertTrue(any("Lectura" in p for p in problems), problems)

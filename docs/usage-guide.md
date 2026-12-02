@@ -40,12 +40,12 @@ Cifras actuales, medidas sobre el repositorio:
 
 | Perfil | Agentes | Skills | Reglas | Servidores MCP |
 | :--- | :---: | :---: | :---: | :--- |
-| `core` | 6 | 6 | 3 | context7 |
-| `data-eng-base` | 11 | 19 | 5 | context7, mongodb |
-| `data-eng-n8n` | 11 | 20 | 5 | context7, mongodb |
-| `data-eng-dagster-duckdb` | 11 | 26 | 6 | context7, dagster, duckdb, mongodb |
-| `data-eng-lakehouse` | 11 | 34 | 6 | además dbt, postgres |
-| `data-eng-full` | 11 | 38 | 6 | todos |
+| `core` | 5 | 7 | 3 | context7 |
+| `data-eng-base` | 10 | 20 | 5 | context7, mongodb |
+| `data-eng-n8n` | 10 | 21 | 5 | context7, mongodb |
+| `data-eng-dagster-duckdb` | 10 | 27 | 6 | context7, dagster, duckdb, mongodb |
+| `data-eng-lakehouse` | 10 | 35 | 6 | además dbt, postgres |
+| `data-eng-full` | 10 | 39 | 6 | todos |
 
 Los perfiles de herramienta no se excluyen entre sí. Si un proyecto usa dos, se combinan.
 

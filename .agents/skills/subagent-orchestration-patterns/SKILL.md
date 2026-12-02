@@ -7,7 +7,7 @@ description: Los 5 patrones de orquestación de subagentes para IDEs con IA (Ant
 
 ## Cuándo Activar esta Skill
 - Cuando una tarea compleja de ingeniería de datos o refactorización amenaza con saturar la ventana de contexto (*context rot*).
-- Al coordinar múltiples subagentes especializados (`planner`, `data-engineer`, `data-modeling-architect`, `data-security-auditor`, `pipeline-reviewer`, `implementer`).
+- Al coordinar múltiples subagentes especializados (`data-engineer`, `data-modeling-architect`, `data-security-auditor`, `pipeline-reviewer`, `implementer`).
 
 ## 1. Los 5 Patrones de Orquestación Multi-Agente
 

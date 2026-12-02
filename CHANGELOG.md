@@ -19,6 +19,10 @@ This file follows Semantic Versioning and records meaningful changes to the shar
 - **Guard hook command safe before deploy.** The hook command in `docs/template-dfa-contract.md` (section 5) runs the guard only if the file exists. Before the layer is deployed, the old command exited with code 2 and blocked every tool call.
 - **Single branch.** `main` replaces `development`, `quality` and `production`.
 
+### Removed
+
+- **Agent `planner`.** It clashed with the IDEs' own plan mode: in the pilot its second plan (517 lines, 17 steps) was discarded. Replaced by the skill `task-plan` (profile `core`), short guidelines for the plan the IDE writes: the form and place come from the project's guide, open questions that change the path are asked before planning, and the task is registered when the project's `AGENTS.md` says so.
+
 ### Added
 
 - Skills `universal-ide-agents-usage`, `git-tags-and-releases` and `gitlab-ssh-access` (profile `core`).

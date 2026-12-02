@@ -4,7 +4,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 
 ---
 
-## 1. Agentes Especializados (11 Agentes Canónicos)
+## 1. Agentes Especializados (10 Agentes Canónicos)
 
 | Categoría | Agente (`core/agents/`) | Rol Principal | Modo de Herramientas |
 | :--- | :--- | :--- | :--- |
@@ -13,7 +13,6 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 | **Data Engineering** | `data-security-auditor` | Gobernanza criptográfica (`_PLAIN`, `_HASH`, `_ENCRYPTED`), MongoDB CSFLE (`crypt_shared`), protección PII y auditoría MCP/Docker. | Lectura y Análisis (`read`, `search`) |
 | **Data Engineering** | `pipeline-reviewer` | Revisor forense anti-falsos-positivos (`DEFECTO` / `CONDICIONAL` / `ENDURECIMIENTO` / `PROPUESTA`) con evidencia `[VERIFICADO]` vs `[INFERIDO]`. | Lectura y Análisis (`read`, `search`) |
 | **Data Engineering** | `pipeline-incident-triage` | Triaje inteligente de alertas y fallos de pipelines sobre OTel Spans, OpenLineage (*blast radius*) y MCP en modo read-only. | Lectura y Análisis (`read`, `search`) |
-| **Core Lifecycle** | `planner` | Planificación arquitectónica bajo el patrón *Research Before Implementation*; el plan va donde indique el `AGENTS.md` del proyecto. | Lectura y Planeación (`read`, `search`, `edit`) |
 | **Core Lifecycle** | `implementer` | Ejecución quirúrgica de planes aprobados, soporte `--dry-run`, escrituras `.tmp` y generación de walkthroughs. | Completo (`read`, `search`, `edit`, `execute`) |
 | **Core Lifecycle** | `code-reviewer` | Revisión de código general y de datos con citas `archivo:línea` y taxonomía estricta de 4 niveles. | Lectura y Análisis (`read`, `search`) |
 | **Core Lifecycle** | `docs-steward` | Gobernanza documental, sincronización de catálogos, CHANGELOG y diagramación estricta en SVG / tablas (cero Mermaid). | Documentación (`read`, `search`, `edit`) |
@@ -22,7 +21,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 
 ---
 
-## 2. Catálogo de 40 Skills Modulares (`SKILL.md`)
+## 2. Catálogo de 41 Skills Modulares (`SKILL.md`)
 
 | Categoría | Skill (`core/skills/<cat>/<name>/SKILL.md`) | Tecnologías y Problemas que Resuelve |
 | :--- | :--- | :--- |
@@ -60,6 +59,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 | **Automatización, Infra & Core** | `ml-inference-pipeline-safety` | Prohibición de `fit_transform` en producción, serialización de `sklearn.pipeline.Pipeline` con `joblib` y validación de contrato de features. |
 | **Automatización, Infra & Core** | `otel-pipeline-observability` | Jerarquía de 3 niveles de Spans OpenTelemetry (`Módulo -> Proceso -> Operación`), sanitización PII y paneles Sistema vs Calidad. |
 | **Automatización, Infra & Core** | `subagent-orchestration-patterns` | Los 5 patrones de orquestación multi-agente y aislamiento de contexto (*Context Engineering*). |
+| **Core** | `task-plan` | Pautas para el plan que escribe el propio IDE: la forma y el lugar son de la guía del proyecto (en la plantilla, "El plan de la tarea" de `naming-and-structure.md`); con preguntas que cambian el camino, pregunta y espera; registra la tarea cuando lo diga el `AGENTS.md`. Sustituye al agente `planner`. |
 | **Core** | `session-handoff` | Nota de traspaso al cerrar una sesión: dónde quedó, qué se decidió (incluido lo rechazado), siguiente paso y preguntas abiertas, escrita en la tarea para la siguiente sesión o el otro IDE. |
 | **Core** | `universal-ide-agents-usage` | Cómo instalar, desplegar, verificar, actualizar y quitar la capa cuando está como submódulo en el proyecto: perfiles, conflictos y qué no tocar. Se despliega con cualquier perfil. |
 | **Core** | `git-tags-and-releases` | Tags anotados, envío y borrado en el remoto, flujo de release, versionado semántico y reglas de CI por tag. |

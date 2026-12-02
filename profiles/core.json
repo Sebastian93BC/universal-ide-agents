@@ -1,6 +1,6 @@
 {
   "profileId": "core",
-  "description": "Núcleo de cualquier proyecto: planificación, implementación, revisión sin falsos positivos, TDD, documentación, cierre de tarea con conocimiento, nota de traspaso y límites en tres niveles.",
+  "description": "Núcleo de cualquier proyecto: pautas del plan de la tarea, implementación, revisión sin falsos positivos, TDD, documentación, cierre de tarea con conocimiento, nota de traspaso y límites en tres niveles.",
   "extends": [],
   "agentCategories": ["core"],
   "skillCategories": ["core"],
