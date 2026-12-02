@@ -1,6 +1,6 @@
 ---
 name: polymorphic-schema-design
-description: Diseño de esquemas polimórficos gobernados en MongoDB y Lakehouse: uso de discriminador (entityType) + schemaVersion, validación condicional con $jsonSchema (oneOf) e índices parciales por subtipo.
+description: Diseño de esquemas polimórficos gobernados en MongoDB y Lakehouse — uso de discriminador (entityType) + schemaVersion, validación condicional con $jsonSchema (oneOf) e índices parciales por subtipo.
 ---
 
 # Polymorphic Schema Design & Conditional Validation

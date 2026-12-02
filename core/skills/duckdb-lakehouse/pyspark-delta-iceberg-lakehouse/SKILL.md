@@ -1,6 +1,6 @@
 ---
 name: pyspark-delta-iceberg-lakehouse
-description: Mejores prácticas 2025-2026 para pipelines distribuidos con PySpark, Delta Lake y Apache Iceberg: Liquid Clustering vs Hive partitioning, Adaptive Query Execution (AQE), prohibición de df.cache() sobre tablas Lakehouse, Deletion Vectors y Change Data Feed (CDF).
+description: Mejores prácticas 2025-2026 para pipelines distribuidos con PySpark, Delta Lake y Apache Iceberg — Liquid Clustering vs Hive partitioning, Adaptive Query Execution (AQE), prohibición de df.cache() sobre tablas Lakehouse, Deletion Vectors y Change Data Feed (CDF).
 ---
 
 # PySpark + Delta Lake / Apache Iceberg Lakehouse Patterns

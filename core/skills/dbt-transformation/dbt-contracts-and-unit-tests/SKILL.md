@@ -1,6 +1,6 @@
 ---
 name: dbt-contracts-and-unit-tests
-description: Gobernanza de modelos dbt con Data Contracts (contract: enforced: true), restricciones de esquema y pruebas unitarias nativas (unit_tests:) para validar deduplicación, aritmética en centavos y lógica de ventanas móviles sin escanear datos productivos.
+description: Gobernanza de modelos dbt con Data Contracts (contract con enforced en true), restricciones de esquema y pruebas unitarias nativas (unit_tests:) para validar deduplicación, aritmética en centavos y lógica de ventanas móviles sin escanear datos productivos.
 ---
 
 # dbt Data Contracts & Native Unit Tests

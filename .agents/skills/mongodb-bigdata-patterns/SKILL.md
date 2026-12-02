@@ -1,6 +1,6 @@
 ---
 name: mongodb-bigdata-patterns
-description: Patrones de procesamiento masivo y agregación en MongoDB: reglas de fusión segura con $merge (evitando pérdida de subdocumentos por shallow merge), paginación por cursor (_id > lastId vs skip), bulkWrite ordenado/desordenado y paralelización por cubetas deterministas.
+description: Patrones de procesamiento masivo y agregación en MongoDB — reglas de fusión segura con $merge (evitando pérdida de subdocumentos por shallow merge), paginación por cursor (_id > lastId vs skip), bulkWrite ordenado/desordenado y paralelización por cubetas deterministas.
 ---
 
 # MongoDB Big Data & High-Throughput Patterns

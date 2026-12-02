@@ -1,6 +1,6 @@
 ---
 name: knowledge-harvester
-description: Procedimiento operativo del motor periódico Knowledge & Skill Harvester: ejecución de scripts/harvest.py, análisis de deltas SHA-256, algoritmo de consolidación de memoria procedural (CREATE/UPDATE/INVALIDATE), sanitización anti-cliente y compilación multi-IDE con validate_and_build.py.
+description: Procedimiento operativo del motor periódico Knowledge & Skill Harvester — ejecución de scripts/harvest.py, análisis de deltas SHA-256, algoritmo de consolidación de memoria procedural (CREATE/UPDATE/INVALIDATE), sanitización anti-cliente y compilación multi-IDE con validate_and_build.py.
 ---
 
 # Knowledge & Skill Harvester — Guía Operativa de Recopilación Periódica

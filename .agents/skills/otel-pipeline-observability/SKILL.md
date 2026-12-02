@@ -1,6 +1,6 @@
 ---
 name: otel-pipeline-observability
-description: Estándar de instrumentación y observabilidad OpenTelemetry (OTel) para pipelines de datos y agentes: jerarquía de 3 niveles de Spans (Módulo [Root Span] -> Proceso [Parent Span] -> Operación [Child Span]), atributos semánticos de datos y separación entre métricas de sistema y métricas de calidad.
+description: Estándar de instrumentación y observabilidad OpenTelemetry (OTel) para pipelines de datos y agentes — jerarquía de 3 niveles de Spans (Módulo [Root Span] -> Proceso [Parent Span] -> Operación [Child Span]), atributos semánticos de datos y separación entre métricas de sistema y métricas de calidad.
 ---
 
 # OpenTelemetry (OTel) 3-Level Pipeline & Agent Observability

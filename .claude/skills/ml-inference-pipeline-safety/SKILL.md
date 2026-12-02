@@ -1,6 +1,6 @@
 ---
 name: ml-inference-pipeline-safety
-description: Reglas de ingeniería para desplegar modelos de Machine Learning (Scikit-Learn, XGBoost, LightGBM) en pipelines productivos de datos o APIs (FastAPI/Dagster): prohibición absoluta de fit_transform en inferencia, serialización de Pipeline completo con joblib y validación de contrato de features.
+description: Reglas de ingeniería para desplegar modelos de Machine Learning (Scikit-Learn, XGBoost, LightGBM) en pipelines productivos de datos o APIs (FastAPI/Dagster) — prohibición absoluta de fit_transform en inferencia, serialización de Pipeline completo con joblib y validación de contrato de features.
 ---
 
 # Machine Learning Inference Pipeline Safety

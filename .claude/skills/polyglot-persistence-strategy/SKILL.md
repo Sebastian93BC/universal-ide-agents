@@ -1,6 +1,6 @@
 ---
 name: polyglot-persistence-strategy
-description: Estrategia de Persistencia Políglota para arquitecturas de datos modernas: matriz de decisión entre MongoDB (OLTP documental/operacional), PostgreSQL (catálogos ACID/relacional), DuckDB/DuckLake/Parquet (analítica columnar/Medallion) y Vector Search.
+description: Estrategia de Persistencia Políglota para arquitecturas de datos modernas — matriz de decisión entre MongoDB (OLTP documental/operacional), PostgreSQL (catálogos ACID/relacional), DuckDB/DuckLake/Parquet (analítica columnar/Medallion) y Vector Search.
 ---
 
 # Polyglot Persistence Strategy — Matriz de Motores de Datos

@@ -1,6 +1,6 @@
 ---
 name: dagster-duckdb-dbt-integration
-description: Integración de producción entre Dagster, DuckDB/DuckLake y dbt (dagster-dbt): resolución del bloqueo single-writer de DuckDB mediante concurrency_key o Parquet intermedio, sincronización de particiones Dagster -> dbt --vars y exposición de dbt tests como Asset Checks.
+description: Integración de producción entre Dagster, DuckDB/DuckLake y dbt (dagster-dbt) — resolución del bloqueo single-writer de DuckDB mediante concurrency_key o Parquet intermedio, sincronización de particiones Dagster -> dbt --vars y exposición de dbt tests como Asset Checks.
 ---
 
 # Dagster + DuckDB / DuckLake + dbt Integration

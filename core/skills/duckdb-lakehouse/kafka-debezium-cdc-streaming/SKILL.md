@@ -1,6 +1,6 @@
 ---
 name: kafka-debezium-cdc-streaming
-description: Arquitectura de streaming y Change Data Capture (CDC) transaccional con Apache Kafka, Debezium y Schema Registry: captura basada en logs, particionado por PK, preservación de tombstones, compatibilidad BACKWARD_TRANSITIVE, Outbox Pattern y Dead Letter Queues (DLQ).
+description: Arquitectura de streaming y Change Data Capture (CDC) transaccional con Apache Kafka, Debezium y Schema Registry — captura basada en logs, particionado por PK, preservación de tombstones, compatibilidad BACKWARD_TRANSITIVE, Outbox Pattern y Dead Letter Queues (DLQ).
 ---
 
 # Kafka + Debezium Transactional CDC & Streaming

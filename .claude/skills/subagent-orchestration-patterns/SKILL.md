@@ -1,6 +1,6 @@
 ---
 name: subagent-orchestration-patterns
-description: Los 5 patrones de orquestación de subagentes para IDEs con IA (Antigravity, Claude Code, VS Code Copilot): Investigación previa read-only, Análisis paralelo ortogonal, Exploración competitiva, Revisión PR multi-perspectiva y Coordinador-Trabajador con aislamiento de contexto.
+description: Los 5 patrones de orquestación de subagentes para IDEs con IA (Antigravity, Claude Code, VS Code Copilot) — Investigación previa read-only, Análisis paralelo ortogonal, Exploración competitiva, Revisión PR multi-perspectiva y Coordinador-Trabajador con aislamiento de contexto.
 ---
 
 # Subagent Orchestration & Context Engineering Patterns

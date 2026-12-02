@@ -1,6 +1,6 @@
 ---
 name: dagster-asset-architecture
-description: Diseño de Software-Defined Assets en Dagster: recursos configurables con dg.EnvVar, validación estática dg check defs, particionamiento temporal/dinámico, Asset Checks con bloqueo de downstream y aislamiento de código por code locations.
+description: Diseño de Software-Defined Assets en Dagster — recursos configurables con dg.EnvVar, validación estática dg check defs, particionamiento temporal/dinámico, Asset Checks con bloqueo de downstream y aislamiento de código por code locations.
 ---
 
 # Dagster Software-Defined Assets Architecture

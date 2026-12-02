@@ -1,6 +1,6 @@
 ---
 name: n8n-workflow-engineering
-description: Ingeniería de flujos de datos en n8n bajo arquitectura Hub-and-Spoke sin estado: modularización por sub-workflows, validación estática S01-S10, separación declarativa de código (@only:dev vs @only:n8n), manejo de errores y seguridad de credenciales.
+description: Ingeniería de flujos de datos en n8n bajo arquitectura Hub-and-Spoke sin estado — modularización por sub-workflows, validación estática S01-S10, separación declarativa de código (@only:dev vs @only:n8n), manejo de errores y seguridad de credenciales.
 ---
 
 # n8n Stateless Hub-and-Spoke Workflow Engineering

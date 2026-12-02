@@ -1,6 +1,6 @@
 ---
 name: mongodb-sharding-operations
-description: Operaciones de Sharding en MongoDB para Big Data: selección de shard keys (ranged vs hashed vs compound), pre-split en 2 fases sobre colecciones vacías, rebalanceo trimestral de chunks (splitFind, moveChunk, zonas) e ingesta masiva paralela.
+description: Operaciones de Sharding en MongoDB para Big Data — selección de shard keys (ranged vs hashed vs compound), pre-split en 2 fases sobre colecciones vacías, rebalanceo trimestral de chunks (splitFind, moveChunk, zonas) e ingesta masiva paralela.
 ---
 
 # MongoDB Sharding Operations — Pre-Split, Rebalanceo y Shard Keys

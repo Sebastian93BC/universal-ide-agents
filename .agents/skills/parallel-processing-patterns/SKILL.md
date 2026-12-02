@@ -1,6 +1,6 @@
 ---
 name: parallel-processing-patterns
-description: Patrones de procesamiento paralelo y concurrente en Python, MongoDB y DuckDB: particionado por cubetas deterministas, multiprocessing vs asyncio, control de backpressure, manejo de conexiones por worker y prevención de OOM.
+description: Patrones de procesamiento paralelo y concurrente en Python, MongoDB y DuckDB — particionado por cubetas deterministas, multiprocessing vs asyncio, control de backpressure, manejo de conexiones por worker y prevención de OOM.
 ---
 
 # Parallel & High-Concurrency Processing Patterns

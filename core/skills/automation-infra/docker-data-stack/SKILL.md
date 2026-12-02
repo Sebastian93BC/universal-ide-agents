@@ -1,6 +1,6 @@
 ---
 name: docker-data-stack
-description: Diseño, endurecimiento y diagnóstico de contenedores Docker y Docker Compose para plataformas de datos (Dagster, DuckDB/DuckLake, MongoDB, PostgreSQL, Kafka, n8n): límites de memoria, diagnóstico OOM (exit 137), healthchecks reales y volúmenes persistentes.
+description: Diseño, endurecimiento y diagnóstico de contenedores Docker y Docker Compose para plataformas de datos (Dagster, DuckDB/DuckLake, MongoDB, PostgreSQL, Kafka, n8n) — límites de memoria, diagnóstico OOM (exit 137), healthchecks reales y volúmenes persistentes.
 ---
 
 # Docker & Containerized Data Stack Engineering

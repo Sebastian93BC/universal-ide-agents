@@ -1,6 +1,6 @@
 ---
 name: dbt-duckdb-lakehouse-patterns
-description: Configuración avanzada de dbt-duckdb para arquitecturas Lakehouse sobre Parquet, S3/GCS y DuckLake: external materializations, plugins, macros de lectura tolerantes a evolución de esquema (union_by_name=true) y optimización de memoria.
+description: Configuración avanzada de dbt-duckdb para arquitecturas Lakehouse sobre Parquet, S3/GCS y DuckLake — external materializations, plugins, macros de lectura tolerantes a evolución de esquema (union_by_name=true) y optimización de memoria.
 ---
 
 # `dbt-duckdb` Lakehouse & External Parquet Patterns

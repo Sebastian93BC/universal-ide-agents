@@ -1,6 +1,6 @@
 ---
 name: dbt-transactional-microbatch
-description: Modelado incremental en dbt (1.8 / 1.9+) para tablas transaccionales de alto volumen: estrategia microbatch (event_time, batch_size, lookback para eventos tardíos), delete+insert vs merge, y snapshots SCD Tipo 2 en staging.
+description: Modelado incremental en dbt (1.8 / 1.9+) para tablas transaccionales de alto volumen — estrategia microbatch (event_time, batch_size, lookback para eventos tardíos), delete+insert vs merge, y snapshots SCD Tipo 2 en staging.
 ---
 
 # dbt for High-Volume Transactional Data (`microbatch` & SCD2)

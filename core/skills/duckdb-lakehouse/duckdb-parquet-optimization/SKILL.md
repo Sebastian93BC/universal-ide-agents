@@ -1,6 +1,6 @@
 ---
 name: duckdb-parquet-optimization
-description: Optimización de DuckDB y Parquet para procesamiento analítico de alto volumen: Zone Maps (Min-Max row group pruning) vs hiper-particionamiento Hive, control de memoria (memory_limit, temp_directory), escrituras atómicas y modelo de concurrencia single-writer.
+description: Optimización de DuckDB y Parquet para procesamiento analítico de alto volumen — Zone Maps (Min-Max row group pruning) vs hiper-particionamiento Hive, control de memoria (memory_limit, temp_directory), escrituras atómicas y modelo de concurrencia single-writer.
 ---
 
 # DuckDB & Parquet High-Volume Optimization
