@@ -9,13 +9,13 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 | Categoría | Agente (`core/agents/`) | Rol Principal | Modo de Herramientas |
 | :--- | :--- | :--- | :--- |
 | **Data Engineering** | `data-engineer` | Arquitectura Medallion, pipelines batch/CDC, concurrencia DuckDB, particionamiento, backfills idempotentes y 5 Safety Guards. | Lectura y Análisis (`read`, `search`) |
-| **Data Engineering** | `data-modeling-architect` | Modelado Relacional, Dimensional Kimball, Documental MongoDB, Columnar Parquet/Delta/Iceberg, Contratos ODCS/dbt y MDM. | Lectura y Análisis (`read`, `search`) |
+| **Data Engineering** | `data-modeling-architect` | Modelado Relacional, Dimensional Kimball, Documental MongoDB, Columnar Parquet/Delta/Iceberg, Contratos ODCS/dbt y MDM. Se recomienda cuando la tarea toca varias colecciones u operaciones. | Lectura y Análisis (`read`, `search`) |
 | **Data Engineering** | `data-security-auditor` | Gobernanza criptográfica (`_PLAIN`, `_HASH`, `_ENCRYPTED`), MongoDB CSFLE (`crypt_shared`), protección PII y auditoría MCP/Docker. | Lectura y Análisis (`read`, `search`) |
 | **Data Engineering** | `pipeline-reviewer` | Revisor forense anti-falsos-positivos (`DEFECTO` / `CONDICIONAL` / `ENDURECIMIENTO` / `PROPUESTA`) con evidencia `[VERIFICADO]` vs `[INFERIDO]`. | Lectura y Análisis (`read`, `search`) |
 | **Data Engineering** | `pipeline-incident-triage` | Triaje inteligente de alertas y fallos de pipelines sobre OTel Spans, OpenLineage (*blast radius*) y MCP en modo read-only. | Lectura y Análisis (`read`, `search`) |
 | **Core Lifecycle** | `implementer` | Ejecución quirúrgica de planes aprobados, soporte `--dry-run`, escrituras `.tmp` y generación de walkthroughs. | Completo (`read`, `search`, `edit`, `execute`) |
-| **Core Lifecycle** | `code-reviewer` | Revisión de código general y de datos con citas `archivo:línea` y taxonomía estricta de 4 niveles. | Lectura y Análisis (`read`, `search`) |
-| **Core Lifecycle** | `docs-steward` | Gobernanza documental, sincronización de catálogos, CHANGELOG y diagramación estricta en SVG / tablas (cero Mermaid). | Documentación (`read`, `search`, `edit`) |
+| **Core Lifecycle** | `code-reviewer` | Revisión de código y de datos (MongoDB, herramienta de ETL, datos personales) con citas `archivo:línea` y taxonomía de 4 niveles. Se recomienda con la operación diseñada y optimizada, antes del paso a la herramienta o del despliegue. | Lectura y Análisis (`read`, `search`) |
+| **Core Lifecycle** | `docs-steward` | Revisión de documentación antes de publicar una versión: fidelidad al código, estándares del proyecto, CHANGELOG, enlaces y diagramas en SVG o tablas. Propone las correcciones; no edita. | Lectura y Análisis (`read`, `search`) |
 | **Core Lifecycle** | `tdd-cycle` | Ciclo disciplinado Red-Green-Refactor (`pytest`, `dbt unit_tests:`, `Great Expectations`). | Completo (`read`, `search`, `edit`, `execute`) |
 | **Core Lifecycle** | `knowledge-harvester` | Dos modos. **Cierre de tarea** (proyecto): consolida el conocimiento de la tarea en el del proyecto, con las tres rutas recibidas por argumento (contrato con `dfa`, [template-dfa-contract.md](./template-dfa-contract.md)). **Hub**: procesa los reportes de `scripts/harvest.py` y consolida en `core/` (`CREATE`/`UPDATE`/`INVALIDATE`). | Completo (`read`, `search`, `edit`, `execute`) |
 

@@ -1,6 +1,6 @@
 ---
 name: mongodb-bson-and-merge-invariants
-description: Invariantes de MongoDB para datos transaccionales: semántica BSON (MISSING != null, Array > Number), escritura con $merge y aritmética en centavos.
+description: Invariantes de MongoDB para datos transaccionales (semántica BSON con MISSING != null y Array > Number, escritura con $merge y aritmética en centavos).
 trigger: model_decision
 applyTo: "**/*.js,**/*.ts,**/*.py,**/*.json,**/*.md"
 ---
