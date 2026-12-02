@@ -27,6 +27,7 @@ Si no quieres un submódulo, clónalo en cualquier carpeta y usa esa ruta en los
 
 | Perfil | Para qué proyecto |
 | :--- | :--- |
+| `dfa-project` | Los de `template-data-flow-automation`: solo lo que usan. |
 | `core` | Cualquiera: ciclo de trabajo, revisión, límites. |
 | `data-eng-base` | Datos sin herramienta de orquestación todavía: `core` más MongoDB y modelado. |
 | `data-eng-n8n` | El base; lo de n8n lo aporta el proyecto, no esta capa. |

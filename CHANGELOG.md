@@ -29,6 +29,7 @@ This file follows Semantic Versioning and records meaningful changes to the shar
 
 ### Added
 
+- **Profile `dfa-project`** for `template-data-flow-automation` projects: an explicit list with no `extends`. Three agents that are recommended at their moment (`code-reviewer`, `data-modeling-architect`, `docs-steward`), the skills `task-plan`, `session-handoff`, `evidence-verification`, `universal-ide-agents-usage` and `mongodb-schema-design`, the rules `three-level-limits` and `mongodb-bson-and-merge-invariants`, the guard, and no MCP servers. `docs/template-dfa-contract.md` now deploys it; `knowledge-harvester` is not included until `dfa task close` exists.
 - Skills `universal-ide-agents-usage`, `git-tags-and-releases` and `gitlab-ssh-access` (profile `core`).
 - `docs/usage-guide.md`: installation, profiles, deploy, verify, update, troubleshooting.
 - Test `tests/test_neutral_agents.py`: the base profile must not name any ETL tool.

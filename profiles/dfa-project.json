@@ -1,0 +1,8 @@
+{
+  "profileId": "dfa-project",
+  "description": "Proyectos de template-data-flow-automation: solo lo que el proyecto usa. Tres agentes de solo lectura que el chat recomienda en su momento (revisión antes del paso a la herramienta o del despliegue, modelo de datos con varias colecciones, documentación antes de una versión), las pautas del plan, la nota de traspaso, la revisión con evidencia, el diseño de esquemas MongoDB y los límites. Sin servidores MCP.",
+  "extends": [],
+  "agents": ["code-reviewer", "data-modeling-architect", "docs-steward"],
+  "skills": ["session-handoff", "task-plan", "evidence-verification", "universal-ide-agents-usage", "mongodb-schema-design"],
+  "rules": ["three-level-limits", "mongodb-bson-and-merge-invariants"]
+}

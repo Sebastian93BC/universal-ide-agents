@@ -26,9 +26,13 @@ description: Cómo usar, desplegar, verificar y actualizar la capa universal-ide
 Siempre ejecuta `--dry-run` antes de un despliegue que cambie de perfil, porque lo que no pertenezca al nuevo perfil se borra.
 
 ## Perfiles
-- `core`, `data-eng-base` (por defecto), `data-eng-n8n`, `data-eng-dagster-duckdb`, `data-eng-lakehouse`, `data-eng-full`.
+- `dfa-project`: el de los proyectos de `template-data-flow-automation`. Solo lo que el proyecto usa.
+- `core`, `data-eng-base` (por defecto fuera de la plantilla), `data-eng-n8n`, `data-eng-dagster-duckdb`, `data-eng-lakehouse`, `data-eng-full`.
 - Se combinan con comas: `--profile data-eng-n8n,data-eng-dagster-duckdb`.
 - Cada perfil de herramienta extiende `data-eng-base`. La lista completa y su contenido están en `.modules/universal-ide-agents/profiles/` y en `docs/usage-guide.md` del submódulo.
+
+## Agentes
+Los agentes se recomiendan, no se lanzan: cada uno dice en su descripción en qué momento recomendarlo, y se lanza solo si la persona dice que sí.
 
 ## Qué no hacer
 - No edites archivos dentro de `.agents/`, `.claude/` o `.github/` que vengan de la capa. Si hace falta un cambio, propónlo en el repositorio del submódulo.

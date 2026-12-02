@@ -63,10 +63,16 @@ Con esto, la URL del submódulo sigue en HTTPS y git la traduce a SSH con la lla
 ## 3. Despliegue
 
 ```bash
-.modules/universal-ide-agents/scripts/deploy-to-project.sh --profile data-eng-n8n .
+.modules/universal-ide-agents/scripts/deploy-to-project.sh --profile dfa-project .
 ```
 
-- **Perfiles.** `data-eng-base` es el núcleo, MongoDB y el modelado, sin herramienta de ETL. Cada herramienta es un perfil que lo extiende: `data-eng-n8n` y `data-eng-dagster-duckdb`. Si un proyecto tiene módulos en las dos, se combinan: `--profile data-eng-n8n,data-eng-dagster-duckdb`. Solo llega lo que piden los perfiles.
+- **Perfil.** Los proyectos de la plantilla usan `dfa-project`, que despliega solo lo que el proyecto usa:
+  - tres agentes de solo lectura que el chat recomienda en su momento y lanza solo si la persona dice que sí: `code-reviewer` antes del paso a la herramienta o del despliegue, `data-modeling-architect` cuando la tarea toca varias colecciones u operaciones, y `docs-steward` antes de publicar una versión;
+  - las skills `task-plan`, `session-handoff`, `evidence-verification`, `universal-ide-agents-usage` y `mongodb-schema-design`;
+  - las reglas `three-level-limits` y `mongodb-bson-and-merge-invariants`;
+  - el guardián, y ningún servidor MCP.
+
+  Los perfiles `data-eng-*` son para otros proyectos. Para módulos con Dagster aún no hay un perfil de la plantilla: se decide cuando haya un proyecto así.
 - **Qué escribe.** Solo bajo `.agents/`, `.claude/` y `.github/`: agentes, skills, reglas, el guardián `.claude/hooks/universal-ide-agents-guard.py`, los ejemplos MCP filtrados por perfil y el manifiesto. No crea `plans/` ni toca la raíz.
 - **Idempotente.** Con la misma fuente y los mismos perfiles, volver a desplegar no cambia ningún byte, tampoco la fecha del manifiesto.
 - **Limpieza.** Borra lo que desplegó antes y ya no toca, por ejemplo al cambiar de perfil. Conserva y avisa si alguien lo editó.
@@ -82,8 +88,8 @@ Con esto, la URL del submódulo sigue en HTTPS y git la traduce a SSH con la lla
   "source": "universal-ide-agents",
   "sourceUrl": "https://github.com/Sebastian93BC/universal-ide-agents",
   "version": "3.0.0",
-  "profiles": ["data-eng-n8n"],
-  "resolvedProfiles": ["core", "data-eng-base", "data-eng-n8n"],
+  "profiles": ["dfa-project"],
+  "resolvedProfiles": ["dfa-project"],
   "targets": ["antigravity", "claude", "vscode"],
   "deployedAt": "2026-11-25",
   "rootFiles": {"AGENTS.md": "sha256:…", "CLAUDE.md": "sha256:…", "GEMINI.md": "sha256:…"},
@@ -153,6 +159,8 @@ DETALLE:
 
 **Qué hace `dfa` después:** con `RESULTADO: error` no cierra la tarea; con `consolidado` o `nada-nuevo`, deja la entrada en `plans/` y sigue. Los `CANDIDATOS-HUB` son aprendizajes genéricos que la cosecha periódica de este repositorio puede llevar a `core/`.
 
+**Con el perfil `dfa-project`, `knowledge-harvester` no se despliega.** Mientras `dfa task close` no exista, el cierre lo hace el chat según el `AGENTS.md` del proyecto. Cuando exista, se decide si `dfa` llama al agente (y se añade al perfil) o si el cierre sigue en el chat.
+
 **Por decidir en la plantilla (paso 3, `dfa task close`):** cómo lanza `dfa` al agente en cada IDE (Claude Code o Antigravity sin interfaz) y dónde vive el archivo de conocimiento del proyecto. Este contrato fija solo el mensaje y la respuesta.
 
 ## 7. Nota de traspaso
@@ -164,9 +172,10 @@ La skill `session-handoff` deja al final de la sesión, en el archivo de estado 
 1. Incluir el submódulo por HTTPS en `.modules/universal-ide-agents` (sección 2).
 2. Conectar el guardián en su `.claude/settings.json` (sección 5).
    - Si el equipo o un proceso automático clona por SSH, aplicar la sección 2.1 o 2.2 en esa máquina.
-3. En `dfa task close`, invocar `knowledge-harvester cierre-tarea` con las tres rutas y leer el bloque de respuesta (sección 6).
+3. En `dfa task close`, invocar `knowledge-harvester cierre-tarea` con las tres rutas y leer el bloque de respuesta (sección 6). Pendiente de decidir: hoy `dfa-project` no despliega el agente.
 4. En `dfa doctor`, llamar a `check.py --project` (sección 4).
 5. Designar en su capa de `AGENTS.md` el archivo de estado de la tarea para la nota de traspaso (sección 7).
-8. Al desplegar, combinar los perfiles de **todas** las herramientas declaradas en `src/` (`module.yaml` y `process.yaml`): por ejemplo `--profile data-eng-n8n,data-eng-dagster-duckdb` si un módulo usa la herramienta de n8n y otro Dagster. Nunca usar `data-eng-full` para un proyecto real. La correspondencia `tool` -> perfil está en la sección 4 del plan 007 de este repositorio.
-7. Si genera `docs/standards/mongodb-query-optimization.md`, la skill `mongodb-query-optimizer` ya le remite a ese documento (sección 0). Confirmar que el estándar y la skill no se contradicen antes de publicarlo; hoy el estándar no existe en ningún repositorio.
 6. Su capa de `AGENTS.md` repite hoy los límites. Que digan lo mismo que la regla `three-level-limits`; si una cambia, cambiar la otra.
+7. La optimización de consultas es de su estándar `docs/standards/mongodb-query-optimization.md`; por eso `dfa-project` no despliega la skill `mongodb-query-optimizer`.
+8. Al desplegar, usar `--profile dfa-project` (sección 3). Nunca `data-eng-full`.
+9. Su `AGENTS.md` nombra los momentos de control (el plan, la revisión antes de desplegar, la documentación antes de una versión y el modelo de datos cuando la tarea toca varias colecciones), sin nombrar agentes. Cada agente de `dfa-project` dice en su descripción a qué momento corresponde.

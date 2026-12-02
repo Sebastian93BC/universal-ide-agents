@@ -25,10 +25,11 @@ El repositorio es público, así que funciona por HTTPS sin llave SSH.
 
 ## 3. Elegir el perfil
 
-El perfil decide qué se copia. Cada perfil extiende a los anteriores:
+El perfil decide qué se copia. `dfa-project` es una lista cerrada; los demás extienden a los anteriores:
 
 | Perfil | Incluye | Usar cuando |
 | :--- | :--- | :--- |
+| `dfa-project` | No extiende ninguno. Tres agentes que se recomiendan en su momento, pautas del plan, nota de traspaso, revisión con evidencia, diseño de esquemas MongoDB y los límites. Sin MCP. | Proyectos de `template-data-flow-automation`. |
 | `core` | Agentes y skills del núcleo, reglas básicas y los límites del agente. | Cualquier proyecto, sin datos. |
 | `data-eng-base` | `core` más MongoDB y modelado de datos. Sin herramienta de orquestación. | Proyecto de datos sin herramienta todavía. Es el valor por defecto. |
 | `data-eng-n8n` | Lo mismo que `data-eng-base`: lo de n8n lo aporta el proyecto, no esta capa. | Proyecto que orquesta con n8n. |
@@ -40,6 +41,7 @@ Cifras actuales, medidas sobre el repositorio:
 
 | Perfil | Agentes | Skills | Reglas | Servidores MCP |
 | :--- | :---: | :---: | :---: | :--- |
+| `dfa-project` | 3 | 5 | 2 | ninguno |
 | `core` | 5 | 7 | 2 | context7 |
 | `data-eng-base` | 10 | 20 | 5 | context7, mongodb |
 | `data-eng-n8n` | 10 | 20 | 5 | context7, mongodb |

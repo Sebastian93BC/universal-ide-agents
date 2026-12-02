@@ -22,6 +22,7 @@ Ya no se despliegan `AGENTS.md`, `CLAUDE.md`, `.antigravity-instructions.md` (An
 
 | Perfil | Extiende | Añade |
 | :--- | :--- | :--- |
+| `dfa-project` | — | Proyectos de la plantilla: `code-reviewer`, `data-modeling-architect` y `docs-steward` (se recomiendan, no se lanzan); skills `task-plan`, `session-handoff`, `evidence-verification`, `universal-ide-agents-usage` y `mongodb-schema-design`; reglas `three-level-limits` y `mongodb-bson-and-merge-invariants`; sin MCP. |
 | `core` | — | Agentes y skills del núcleo, reglas `diagramming-svg` y `three-level-limits`; MCP `context7`. |
 | `data-eng-base` | `core` | Agentes de ingeniería de datos, skills de MongoDB y de modelado, reglas de MongoDB (BSON y `$merge`; sharding y CSFLE) y de entornos Python; MCP `mongodb`. |
 | `data-eng-n8n` | `data-eng-base` | Nada por ahora: lo de n8n lo aporta el proyecto, no esta capa. |
