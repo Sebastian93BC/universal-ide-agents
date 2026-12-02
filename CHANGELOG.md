@@ -36,6 +36,7 @@ This file follows Semantic Versioning and records meaningful changes to the shar
 
 ### Fixed
 
+- **`mongodb-bigdata-patterns` follows the `$merge` rule.** Section 2 recommended `whenMatched: "replace"` or `"keepExisting"`, which contradicted `mongodb-bson-and-merge-invariants` in the same profile. It now uses `whenNotMatched: "insert"` with a `whenMatched` pipeline that names only the operation's fields, and forbids `"replace"` and `"merge"`. A test checks that no skill recommends them.
 - **Frontmatter is valid strict YAML.** 19 skill descriptions had ": " inside an unquoted value, which a strict YAML reader rejects (Claude Code tolerated it). They now use " — " instead. New test `tests/test_frontmatter_yaml.py` reads every header in `core/` and the compiled copies with a standard-library checker and, when installed, with PyYAML `safe_load`; CI installs PyYAML.
 - `check.py`: changes to `AGENTS.md`, `CLAUDE.md` or `GEMINI.md` since the last deployment are informational, not failures. Only `deploy.py` (exit code 3) protects those files.
 - English names for files and folders (`three-level-limits`, `template-dfa-contract`); content stays in Spanish.

@@ -52,5 +52,30 @@ class MongoRulesTest(unittest.TestCase):
     self.assertIn("mongodb-sharding-and-csfle-invariants", uia_lib.resolve_profiles(["data-eng-base"]).rules)
 
 
+def skill_section(name: str, number: int) -> str:
+  text = (uia_lib.inventory()["skill"][name].source / "SKILL.md").read_text(encoding="utf-8")
+  match = re.search(rf"^## {number}\. (.*?)(?=^## |\Z)", text, re.M | re.S)
+  return match.group(1) if match else ""
+
+
+class SkillsFollowMergeRuleTest(unittest.TestCase):
+  """Plan 017: ninguna skill recomienda lo que la regla prohíbe."""
+
+  FORBIDDEN = re.compile(r"whenMatched:\s*\"(replace|keepExisting)\"")
+
+  def test_no_skill_recommends_replace(self):
+    for name, skill in uia_lib.inventory()["skill"].items():
+      for line in (skill.source / "SKILL.md").read_text(encoding="utf-8").splitlines():
+        if self.FORBIDDEN.search(line):
+          self.assertRegex(line, r"[Nn]unca|[Nn]o uses|prohib", f"{name}: {line.strip()}")
+
+  def test_bigdata_section_2_uses_pipeline_and_cites_rule(self):
+    section = skill_section("mongodb-bigdata-patterns", 2)
+    self.assertIn("whenMatched: [", section)
+    self.assertIn('whenNotMatched: "insert"', section)
+    self.assertIn("mongodb-bson-and-merge-invariants", section)
+    self.assertRegex(section, r"[Nn]unca `?\"replace\"`?")
+
+
 if __name__ == "__main__":
   unittest.main()
