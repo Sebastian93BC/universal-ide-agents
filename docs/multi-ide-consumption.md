@@ -23,7 +23,7 @@ Ya no se despliegan `AGENTS.md`, `CLAUDE.md`, `.antigravity-instructions.md` (An
 | Perfil | Extiende | Añade |
 | :--- | :--- | :--- |
 | `core` | — | Agentes y skills del núcleo, reglas `diagramming-svg` y `three-level-limits`; MCP `context7`. |
-| `data-eng-base` | `core` | Agentes de ingeniería de datos, skills de MongoDB y de modelado, reglas de MongoDB y de entornos Python; MCP `mongodb`. |
+| `data-eng-base` | `core` | Agentes de ingeniería de datos, skills de MongoDB y de modelado, reglas de MongoDB (BSON y `$merge`; sharding y CSFLE) y de entornos Python; MCP `mongodb`. |
 | `data-eng-n8n` | `data-eng-base` | Nada por ahora: lo de n8n lo aporta el proyecto, no esta capa. |
 | `data-eng-dagster-duckdb` | `data-eng-base` | Dagster, guardas Medallion, DuckDB/DuckLake, offload MongoDB a DuckDB; regla de DuckDB/Dagster/dbt; MCP `dagster` y `duckdb`. |
 | `data-eng-lakehouse` | `data-eng-dagster-duckdb` | dbt, PySpark/Delta/Iceberg, Kafka/Debezium, Airflow, triaje de incidentes; MCP `dbt` y `postgres`. |

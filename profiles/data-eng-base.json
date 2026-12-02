@@ -4,6 +4,6 @@
   "extends": ["core"],
   "agentCategories": ["data-engineering"],
   "skillCategories": ["mongodb", "data-modeling"],
-  "rules": ["mongodb-bson-and-merge-invariants", "python-env-and-pipeline-safety"],
+  "rules": ["mongodb-bson-and-merge-invariants", "mongodb-sharding-and-csfle-invariants", "python-env-and-pipeline-safety"],
   "mcpTemplates": ["mongodb"]
 }

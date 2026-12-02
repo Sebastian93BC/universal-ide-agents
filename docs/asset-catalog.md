@@ -72,7 +72,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 
 ## 3. Reglas, Perfiles, Hook, MCP y Playbooks
 
-- **Reglas (`core/rules/`)**: núcleo `diagramming-svg` y `three-level-limits` (nueve límites en tres niveles, cada uno con su comprobación en el guardián); ingeniería de datos `mongodb-bson-and-merge-invariants`, `duckdb-dagster-dbt-invariants` y `python-env-and-pipeline-safety`; hub `planning-and-versioning`.
+- **Reglas (`core/rules/`)**: núcleo `diagramming-svg` y `three-level-limits` (nueve límites en tres niveles, cada uno con su comprobación en el guardián); ingeniería de datos `mongodb-bson-and-merge-invariants` (BSON, `$merge` y centavos), `mongodb-sharding-and-csfle-invariants`, `duckdb-dagster-dbt-invariants` y `python-env-and-pipeline-safety`; hub `planning-and-versioning`.
 - **Hook (`core/hooks/`)**: `universal-ide-agents-guard.py`, guardián `PreToolUse` de Claude Code que aplica `three-level-limits`. Se despliega en `.claude/hooks/` y lo conecta el `.claude/settings.json` del proyecto.
 - **Perfiles de despliegue (`profiles/`)**: `core`, `data-eng-base` (núcleo, MongoDB y modelado, sin herramienta de ETL), `data-eng-n8n`, `data-eng-dagster-duckdb`, `data-eng-lakehouse` y `data-eng-full`. Detalle en [multi-ide-consumption.md](./multi-ide-consumption.md), sección 2.
 - **Catálogo y plantillas MCP**: [core/mcp/catalog.md](../core/mcp/catalog.md) y `core/mcp/templates/data-eng-full.mcp.json`, filtrada por perfil al desplegar.
