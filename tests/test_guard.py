@@ -122,6 +122,35 @@ class SiempreTest(unittest.TestCase):
     self.assertIsNone(self.edit())
 
 
+class LeerNoEsEjecutarTest(unittest.TestCase):
+  """Plan 018: buscar o leer el nombre de un comando no es ejecutarlo."""
+
+  def test_buscar_o_leer_un_nombre_no_objeta(self):
+    for cmd in ("grep -rn deploy_n8n scripts/", 'rg "dfa deploy" docs', 'git log --grep "git push"',
+                "cat scripts/deploy_n8n.sh", "find . -name deploy_n8n.sh", "grep -rn dropCollection src/",
+                'grep -rni "DROP TABLE" sql/', "head -20 migrations/drop_old.sql && grep -c TRUNCATE x.sql",
+                'git -C repo grep "db.x.drop()"', 'grep -rn "git commit" docs', "ls deploy_n8n.sh",
+                'grep -rn -- "--env production" docs', "wc -l scripts/deploy_n8n.sh"):
+      self.assertIsNone(bash(cmd), cmd)
+
+  def test_ejecutar_sigue_objetando(self):
+    for cmd, expected in (('mongosh --eval "db.x.drop()"', "deny"), ('psql -c "DROP TABLE t"', "deny"),
+                          ("find . -name x -exec deploy_n8n.sh \\;", "ask"),
+                          ("grep -l x src | xargs deploy_n8n.sh", "ask"),
+                          ("bash scripts/deploy_n8n.sh", "ask"), ("./deploy_n8n.sh --env local", "ask"),
+                          ("grep -c x a.txt; ./deploy_n8n.sh", "ask"),
+                          ("grep x $(deploy_n8n.sh)", "ask"), ("cat `mongosh --eval 'db.x.drop()'`", "deny"),
+                          ("find . -name '*.tmp' -delete -exec psql -c 'DROP TABLE t' \\;", "deny"),
+                          ("rg --pre deploy_n8n.sh x", "ask"), ("git log && git push", "ask"),
+                          ("grep x a.txt && dfa run --env production", "ask")):
+      self.assertEqual(decision(bash(cmd)), expected, cmd)
+
+  def test_leer_env_sigue_bloqueado(self):
+    # La excepción no alcanza a las credenciales: leer .env es justo lo prohibido.
+    for cmd in ("cat .env", "grep URI .env.local", "head .env"):
+      self.assertEqual(decision(bash(cmd)), "deny", cmd)
+
+
 class ProtocoloTest(unittest.TestCase):
   def test_salida_json_de_claude_code(self):
     event = json.dumps({"tool_name": "Bash", "tool_input": {"command": "cat .env"}, "cwd": "/tmp"})

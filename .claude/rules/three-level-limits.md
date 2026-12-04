@@ -9,6 +9,8 @@ applyTo: "**"
 
 Cada regla tiene una sola restricción, su razón y cómo se comprueba. El guardián `.claude/hooks/universal-ide-agents-guard.py` (Claude Code, hook `PreToolUse`) aplica las comprobaciones; es una segunda capa, no una frontera de seguridad: la frontera es que el agente no tenga el secreto.
 
+Buscar o leer el nombre de un comando no es ejecutarlo. Para los puntos 2, 3, 4 y 9, el guardián no cuenta los tramos que empiezan por `grep`, `rg`, `cat`, `head`, `tail`, `ls`, `find` sin `-exec` ni `-delete`, o `git log|grep|show|diff`. Leer un `.env` sigue prohibido (punto 7).
+
 ## Siempre
 
 1. **Trabaja en la rama `local`.** Razón: los ambientes del cliente no son seguros para agentes; en `local` la base es dummy. Comprobación: si existe la rama `local` y la activa es otra, el guardián pide confirmación antes de editar archivos.

@@ -12,6 +12,10 @@ Aplica las comprobaciones de la regla `three-level-limits`:
 - Siempre (ask si no se cumple): editar archivos solo en la rama `local`
   cuando esa rama existe.
 
+Buscar o leer el nombre de un comando (`grep`, `cat`, `git log`...) no es ejecutarlo:
+esos tramos no cuentan para ambientes, despliegues, git ni borrados. Leer un `.env`
+sigue prohibido.
+
 Lee el evento JSON de stdin y, si hay algo que decir, escribe en stdout
 `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": ..., ...}}`.
 Es una segunda capa, no una frontera de seguridad. Solo biblioteca estándar.
@@ -84,6 +88,16 @@ GIT_WRITE_RE = re.compile(
 DOCKER_RE = re.compile(r"^(?:sudo\s+(?:-\S+\s+)*)?(docker-compose|docker)\s+(.*)$", re.S)
 RM_FLAGS = {"--rm", "--rm=true", "--rm=1"}
 
+# Buscar o leer el nombre de un comando no es ejecutarlo (plan 018). Los tramos que
+# empiezan por uno de estos comandos no cuentan para ambientes, despliegues, git ni
+# borrados. No entran sed, awk, echo, xargs ni los intérpretes: pueden ejecutar.
+# Tampoco alcanza a las credenciales: leer un .env es justo lo prohibido.
+READ_ONLY_COMMANDS = {"grep", "egrep", "fgrep", "rg", "ag", "ack", "cat", "less", "more",
+                      "head", "tail", "wc", "ls", "stat", "file", "find", "git"}
+READ_ONLY_GIT = {"grep", "log", "show", "diff", "blame", "status"}
+FIND_ACTIONS = {"-exec", "-execdir", "-ok", "-okdir", "-delete"}
+SUBSHELL_RE = re.compile(r"\$\(|`|<\(|>\(")
+
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 PATH_TOOLS = {"Read", "Grep", "Glob"} | EDIT_TOOLS
 
@@ -95,6 +109,50 @@ def _is_env_path(path: str) -> bool:
 
 def _segments(command: str) -> list[str]:
   return [s.strip() for s in re.split(r"&&|\|\||[;|\n]", command) if s.strip()]
+
+
+def _git_subcommand(words: list[str]) -> str | None:
+  """El subcomando de git, o None si una opción podría ejecutar algo (`-c`)."""
+  skip = False
+  for word in words[1:]:
+    if skip:
+      skip = False
+    elif word == "-c" or word.startswith("--config-env"):
+      return None
+    elif word in ("-C", "--git-dir", "--work-tree", "--namespace"):
+      skip = True
+    elif not word.startswith("-"):
+      return word
+  return None
+
+
+def _only_reads(segment: str) -> bool:
+  """El tramo solo lee o busca: nombrar un comando ahí no es ejecutarlo."""
+  if SUBSHELL_RE.search(segment):
+    return False
+  words = segment.split()
+  first = os.path.basename(words[0]) if words else ""
+  if first not in READ_ONLY_COMMANDS:
+    return False
+  if first == "find":
+    return not FIND_ACTIONS & set(words)
+  if first == "rg":
+    return not any(w == "--pre" or w.startswith("--pre=") for w in words)
+  if first == "git":
+    return _git_subcommand(words) in READ_ONLY_GIT
+  return True
+
+
+def _executed(command: str) -> list[str]:
+  return [s for s in _segments(command) if not _only_reads(s)]
+
+
+def _search(rx: re.Pattern[str], segments: list[str]) -> re.Match[str] | None:
+  for segment in segments:
+    m = rx.search(segment)
+    if m:
+      return m
+  return None
 
 
 def _env_read_in_command(command: str) -> str | None:
@@ -187,24 +245,25 @@ def evaluate(event: dict) -> tuple[str, str] | None:
       deny.append(f"Nunca leas credenciales: el comando abre '{env_hit}'. Usa los comandos de dfa, que usan la credencial sin mostrarla.")
     if PRINTENV_RE.search(command) or ENV_ALONE_RE.search(command) or ECHO_SECRET_RE.search(command):
       deny.append("Nunca imprimas un secreto: el comando muestra variables de entorno.")
+    executed = _executed(command)
     for rx in DROP_RES:
-      m = rx.search(command)
+      m = _search(rx, executed)
       if m:
         deny.append(f"Nunca borres una colección o tabla existente ('{m.group(0)}'). Crea una nueva y migra.")
         break
-    m = CLIENT_ENV_RE.search(command)
+    m = _search(CLIENT_ENV_RE, executed)
     if m:
       ask.append(f"Preguntar primero: el comando actúa sobre el ambiente del cliente '{m.group(1)}'.")
     remote = _remote_db(command)
     if remote:
       ask.append(f"Preguntar primero: cliente de base de datos contra {remote}, que no es local.")
     for rx in DEPLOY_RES:
-      m = rx.search(command)
+      m = _search(rx, executed)
       if m:
         ask.append(f"Preguntar primero: '{m.group(0)}' es un despliegue.")
         break
     ask.extend(_docker_asks(command))
-    m = GIT_WRITE_RE.search(command)
+    m = _search(GIT_WRITE_RE, executed)
     if m:
       ask.append(f"Preguntar primero: 'git {m.group(1)}' lo decide el usuario.")
 

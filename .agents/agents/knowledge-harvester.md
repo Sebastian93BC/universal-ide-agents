@@ -41,9 +41,12 @@ knowledge-harvester cierre-tarea
 4. Contrasta cada entrada con lo que ya dice el conocimiento del proyecto:
    - `CREATE`: no existe; añádela en la sección de su clase (créala si falta).
    - `UPDATE`: existe y la tarea la precisa; edita la entrada existente, no dupliques.
-   - `INVALIDATE`: la tarea la contradice con evidencia; marca la vieja como sustituida (`~~texto~~ Sustituida el AAAA-MM-DD por …`), nunca la borres.
-5. Cada entrada escrita termina con su origen: `(origen: <--tarea>, AAAA-MM-DD)`.
-6. Nunca copies secretos, tokens, contraseñas ni cadenas de conexión con credenciales. Si el conocimiento de la tarea los contiene, omítelos y dilo en el reporte.
+   - `INVALIDATE`: la tarea la contradice con evidencia; márcala como en el paso 5.
+5. **Revisa lo que la tarea vuelve falso**, aunque el conocimiento de la tarea no la mencione. Relee las entradas del conocimiento del proyecto sobre lo que tocó la tarea (la operación, la colección, el archivo) y compara cada afirmación con el resultado de la tarea (su plan y sus cambios):
+   - Si la tarea la precisa, `UPDATE`.
+   - Si deja de valer, `INVALIDATE`: tacha solo la parte falsa (`~~texto~~ superado por <--tarea>, AAAA-MM-DD: …`) y conserva lo que sigue valiendo. Nunca la borres.
+6. Cada entrada escrita termina con su origen: `(origen: <--tarea>, AAAA-MM-DD)`.
+7. Nunca copies secretos, tokens, contraseñas ni cadenas de conexión con credenciales. Si el conocimiento de la tarea los contiene, omítelos y dilo en el reporte.
 
 ### 1.3 Qué puedes tocar
 
