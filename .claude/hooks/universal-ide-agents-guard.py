@@ -14,7 +14,8 @@ Aplica las comprobaciones de la regla `three-level-limits`:
 
 Buscar o leer el nombre de un comando (`grep`, `cat`, `git log`...) no es ejecutarlo:
 esos tramos no cuentan para ambientes, despliegues, git ni borrados. Leer un `.env`
-sigue prohibido.
+sigue prohibido. El cuerpo de un heredoc que escriben cat o tee es texto, y nombrar
+la variable de un secreto en un texto que no la expande no es imprimirla.
 
 Lee el evento JSON de stdin y, si hay algo que decir, escribe en stdout
 `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": ..., ...}}`.
@@ -49,8 +50,24 @@ ENV_SAFE_GIT = {"check-ignore", "status"}
 PRINTENV_RE = re.compile(r"(?:^|[;&|(]\s*|\s)(printenv)\b")
 ENV_ALONE_RE = re.compile(r"(?:^|[;&|(]\s*)env\s*(?:$|[;&|)])")
 SECRET_VAR = r"[A-Za-z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|PASS|URI)[A-Za-z0-9_]*"
+# Plan 019: se busca en el texto que el shell expande (sin comillas simples, sin `\$`, sin
+# comentarios) y en la misma línea. Nombrar la variable en un texto literal no la imprime.
 ECHO_SECRET_RE = re.compile(
-    r"\b(?:echo|printf)\b[^;&|]*\$\{?" + SECRET_VAR + r"\}?", re.IGNORECASE
+    r"\b(?:echo|printf)\b[^;&|\n]*\$\{?" + SECRET_VAR + r"\}?", re.IGNORECASE
+)
+SECRET_EXPANSION_RE = re.compile(r"(?<!\\)\$\{?" + SECRET_VAR + r"\}?", re.IGNORECASE)
+
+# Heredoc: `<<EOF`, `<<-EOF`, `<<'EOF'`, `<<"EOF"`, `<<\EOF` (no `<<<`). Con el delimitador
+# entre comillas o con `\`, el cuerpo no se expande.
+HEREDOC_RE = re.compile(r"(?<!<)<<(?!<)(-?)[ \t]*(?:'([^'\n]+)'|\"([^\"\n]+)\"|\\(\w+)|(\w+))")
+# El cuerpo que cat o tee escriben es texto; el que recibe un shell, mongosh o psql se ejecuta.
+HEREDOC_TEXT_CONSUMERS = {"cat", "tee"}
+SHELLS = {"sh", "bash", "zsh", "dash", "ksh"}
+# Redirige la salida estándar a un archivo. `>&2`, `>/dev/stderr` o `>/dev/tty` no cuentan:
+# también acaban en el historial.
+FILE_REDIRECT_RE = re.compile(r"(?<![0-9&])1?>>?[ \t]*(?!&|/dev/(?:stdout|stderr|tty|fd/[12])\b)\S")
+HERESTRING_SECRET_RE = re.compile(
+    r"\b(?:cat|tee)\b[^;&|\n]*<<<[^;&|\n]*\$\{?" + SECRET_VAR + r"\}?", re.IGNORECASE
 )
 
 # --- Nunca: borrar colecciones o tablas -------------------------------------
@@ -109,6 +126,86 @@ def _is_env_path(path: str) -> bool:
 
 def _segments(command: str) -> list[str]:
   return [s.strip() for s in re.split(r"&&|\|\||[;|\n]", command) if s.strip()]
+
+
+def _heredocs(command: str) -> tuple[str, list[str]]:
+  """Quita del comando el cuerpo de los heredoc que solo son texto (los escriben cat o tee).
+
+  Devuelve el comando sin esos cuerpos y, aparte, los que expanden variables y salen por
+  la salida estándar (`cat <<EOF` sin redirigir), que sí imprimen lo que nombran. Un
+  cuerpo sin comillas con `$(...)` o comillas invertidas ejecuta algo: se queda.
+  """
+  lines = command.split("\n")
+  kept: list[str] = []
+  printed: list[str] = []
+  i = 0
+  while i < len(lines):
+    line = lines[i]
+    kept.append(line)
+    i += 1
+    for m in HEREDOC_RE.finditer(line):
+      strip_tabs, expands = m.group(1) == "-", m.group(5) is not None
+      delimiter = next(g for g in m.group(2, 3, 4, 5) if g)
+      body: list[str] = []
+      closing: str | None = None
+      while i < len(lines):
+        candidate = lines[i].lstrip("\t") if strip_tabs else lines[i]
+        i += 1
+        if candidate == delimiter:
+          closing = lines[i - 1]
+          break
+        body.append(lines[i - 1])
+      before = re.split(r"&&|\|\||[;|]", line[:m.start()])[-1]
+      after = re.split(r"&&|\|\||[;|]", line[m.end():])[0]
+      words = before.split()
+      consumer = os.path.basename(words[0]) if words else ""
+      text = "\n".join(body)
+      if consumer in HEREDOC_TEXT_CONSUMERS and not (expands and SUBSHELL_RE.search(text)):
+        if expands and not FILE_REDIRECT_RE.search(before + after):
+          printed.append(text)
+      else:
+        if consumer in SHELLS and expands:
+          body = [b.replace("\\$", "$") for b in body]
+        kept.extend(body)
+      if closing is not None:
+        kept.append(closing)
+  return "\n".join(kept), printed
+
+
+def _expanded_text(command: str) -> str:
+  """Lo que el shell expande: sin comillas simples, sin `\$` y sin comentarios."""
+  out: list[str] = []
+  quote: str | None = None
+  i, n = 0, len(command)
+  while i < n:
+    c = command[i]
+    if quote == "'":
+      if c == "'":
+        quote = None
+      elif c == "\n":
+        out.append(c)
+      i += 1
+      continue
+    if c == "\\":
+      i += 2
+      continue
+    if quote == '"':
+      if c == '"':
+        quote = None
+      out.append(c)
+    elif c == "'":
+      quote = "'"
+    elif c == '"':
+      quote = '"'
+      out.append(c)
+    elif c == "#" and (i == 0 or command[i - 1] in " \t\n;&|("):
+      end = command.find("\n", i)
+      i = n if end == -1 else end
+      continue
+    else:
+      out.append(c)
+    i += 1
+  return "".join(out)
 
 
 def _git_subcommand(words: list[str]) -> str | None:
@@ -172,7 +269,10 @@ def _env_read_in_command(command: str) -> str | None:
 
 
 def _remote_db(command: str) -> str | None:
-  if not DB_CLIENT_RE.search(command):
+  # El cliente y la variable se buscan en lo que el shell expande: `echo 'mongosh "$URI"'`
+  # solo nombra el comando. La URI y el host, en el comando tal cual (van entre comillas).
+  expanded = _expanded_text(command)
+  if not DB_CLIENT_RE.search(expanded):
     return None
   for host_part in DB_URI_RE.findall(command):
     host = host_part.split("@")[-1].split(",")[0]
@@ -182,7 +282,7 @@ def _remote_db(command: str) -> str | None:
   for host in HOST_FLAG_RE.findall(command):
     if host.split(":")[0] not in LOCAL_HOSTS:
       return f"servidor '{host}'"
-  if re.search(r"(?:mongosh|mongo|psql)\s+[^|;&]*\$", command):
+  if re.search(r"(?:mongosh|mongo|psql)\s+[^|;&\n]*\$", expanded):
     return "una URI tomada de una variable"
   return None
 
@@ -239,11 +339,14 @@ def evaluate(event: dict) -> tuple[str, str] | None:
       deny.append("Nunca leas credenciales: el patrón incluye archivos .env.")
 
   if tool == "Bash":
-    command = str(tool_input.get("command", ""))
+    command, printed_heredocs = _heredocs(str(tool_input.get("command", "")))
     env_hit = _env_read_in_command(command)
     if env_hit:
       deny.append(f"Nunca leas credenciales: el comando abre '{env_hit}'. Usa los comandos de dfa, que usan la credencial sin mostrarla.")
-    if PRINTENV_RE.search(command) or ENV_ALONE_RE.search(command) or ECHO_SECRET_RE.search(command):
+    if (PRINTENV_RE.search(command) or ENV_ALONE_RE.search(command)
+        or ECHO_SECRET_RE.search(_expanded_text(command))
+        or HERESTRING_SECRET_RE.search(_expanded_text(command))
+        or any(SECRET_EXPANSION_RE.search(body) for body in printed_heredocs)):
       deny.append("Nunca imprimas un secreto: el comando muestra variables de entorno.")
     executed = _executed(command)
     for rx in DROP_RES:

@@ -151,6 +151,42 @@ class LeerNoEsEjecutarTest(unittest.TestCase):
       self.assertEqual(decision(bash(cmd)), "deny", cmd)
 
 
+class TextoQueNoImprimeTest(unittest.TestCase):
+  """Plan 019: nombrar la variable de un secreto en un texto que no la expande no es imprimirla."""
+
+  SCRIPT = ("cat > scripts/check.sh <<'EOF'\n#!/bin/sh\n# Uso: MONGODB_URI=... ./check.sh\necho \"comprobando\"\n"
+            "mongosh \"$MONGODB_URI\" --quiet --eval 'db.x.countDocuments()'\nEOF\nchmod +x scripts/check.sh")
+
+  def test_texto_literal_no_objeta(self):
+    for cmd in (self.SCRIPT,
+                "cat > notas.md <<'EOF'\nEjecuta con echo listo.\nLa URI va en $MONGODB_URI.\nEOF",
+                "cat > x.sh <<\"EOF\"\necho $DB_PASSWORD\nEOF", "cat > x.sh <<\\EOF\necho $DB_PASSWORD\nEOF",
+                "tee x.sh > /dev/null <<'EOF'\necho \"$N8N_API_KEY\"\nEOF",
+                "echo 'mongosh \"$MONGODB_URI\" --eval x'", "echo \"Ejecuta: mongosh \\\"\\$MONGODB_URI\\\"\"",
+                "printf 'Uso: mongosh $MONGODB_URI\\n'", "echo listo # luego $MONGODB_URI",
+                "echo hola\n# echo $MONGODB_URI", "echo hola\nexport X=$MONGODB_URI",
+                "cat > m.js <<'EOF'\ndb.tmp.drop()\nEOF", "cat <<EOF > x.txt\n$DB_PASSWORD\nEOF",
+                "cat >> x.txt <<EOF\n${MONGODB_URI}\nEOF", "cat <<< 'texto $MONGODB_URI'", "echo ${#MONGODB_URI}", "cat > d.sh <<'EOF'\n./deploy_n8n.sh\nEOF"):
+      self.assertIsNone(bash(cmd), cmd)
+
+  def test_lo_que_expande_sigue_bloqueado(self):
+    for cmd in ('echo "$MONGODB_URI"', "printf '%s' \"$DB_PASSWORD\"", "echo ${N8N_API_KEY}",
+                'echo "uri=$MONGODB_URI"', "echo 'a' $MONGODB_URI",
+                "cat <<EOF\nuri: $MONGODB_URI\nEOF", "cat <<-EOF\n\turi: ${MONGODB_URI}\n\tEOF",
+                "tee x.txt <<EOF\n$DB_PASSWORD\nEOF", "cat <<EOF | grep x\n$MONGODB_URI\nEOF",
+                "cat > x.sh <<'EOF'\necho hola\nEOF\necho $MONGODB_URI",
+                "bash <<'EOF'\necho $MONGODB_URI\nEOF", "sh <<EOF\necho \\$DB_PASSWORD\nEOF",
+                "cat <<EOF >&2\n$MONGODB_URI\nEOF", "cat <<EOF >/dev/stderr\n$MONGODB_URI\nEOF",
+                "cat <<EOF 2>/dev/null\n$MONGODB_URI\nEOF", 'cat <<< "$MONGODB_URI"'):
+      self.assertEqual(decision(bash(cmd)), "deny", cmd)
+
+  def test_el_cuerpo_que_se_ejecuta_sigue_contando(self):
+    for cmd, expected in (("mongosh <<'EOF'\ndb.x.drop()\nEOF", "deny"), ("bash <<'EOF'\n./deploy_n8n.sh\nEOF", "ask"),
+                          ("cat > x.txt <<EOF\n$(cat .env)\nEOF", "deny"),
+                          ("cat > x.txt <<EOF\n`deploy_n8n.sh`\nEOF", "ask")):
+      self.assertEqual(decision(bash(cmd)), expected, cmd)
+
+
 class ProtocoloTest(unittest.TestCase):
   def test_salida_json_de_claude_code(self):
     event = json.dumps({"tool_name": "Bash", "tool_input": {"command": "cat .env"}, "cwd": "/tmp"})

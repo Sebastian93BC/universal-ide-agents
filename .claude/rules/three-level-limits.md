@@ -9,7 +9,7 @@ applyTo: "**"
 
 Cada regla tiene una sola restricción, su razón y cómo se comprueba. El guardián `.claude/hooks/universal-ide-agents-guard.py` (Claude Code, hook `PreToolUse`) aplica las comprobaciones; es una segunda capa, no una frontera de seguridad: la frontera es que el agente no tenga el secreto.
 
-Buscar o leer el nombre de un comando no es ejecutarlo. Para los puntos 2, 3, 4 y 9, el guardián no cuenta los tramos que empiezan por `grep`, `rg`, `cat`, `head`, `tail`, `ls`, `find` sin `-exec` ni `-delete`, o `git log|grep|show|diff`. Leer un `.env` sigue prohibido (punto 7).
+Buscar o leer el nombre de un comando no es ejecutarlo. Para los puntos 2, 3, 4 y 9, el guardián no cuenta los tramos que empiezan por `grep`, `rg`, `cat`, `head`, `tail`, `ls`, `find` sin `-exec` ni `-delete`, o `git log|grep|show|diff`. Tampoco cuenta, para ningún punto, el cuerpo de un heredoc que escriben `cat` o `tee`: es texto. Leer un `.env` sigue prohibido (punto 7).
 
 ## Siempre
 
@@ -26,5 +26,5 @@ Buscar o leer el nombre de un comando no es ejecutarlo. Para los puntos 2, 3, 4 
 ## Nunca
 
 7. **Nunca leas credenciales.** Razón: un secreto leído ya está fuera de control. Haz en su lugar: de `.env.example` lee solo los nombres. Comprobación: el guardián bloquea la lectura de `.env` y `.env.*` (salvo `.env.example`) por herramienta o por comando.
-8. **Nunca imprimas un secreto.** Razón: la salida queda en el historial del IDE. Haz en su lugar: usa los comandos de `dfa`, que usan la credencial sin mostrarla. Comprobación: el guardián bloquea `printenv`, `env` sin argumentos y `echo` de variables con `KEY`, `TOKEN`, `SECRET`, `PASSWORD` o `URI` en el nombre.
+8. **Nunca imprimas un secreto.** Razón: la salida queda en el historial del IDE. Haz en su lugar: usa los comandos de `dfa`, que usan la credencial sin mostrarla. Comprobación: el guardián bloquea `printenv`, `env` sin argumentos, y `echo`, `printf`, `cat <<EOF` y `cat <<<` que expanden variables con `KEY`, `TOKEN`, `SECRET`, `PASSWORD` o `URI` en el nombre. Nombrar la variable en un texto que no la expande no cuenta: comillas simples, `\$`, un comentario o un heredoc con el delimitador entre comillas (`<<'EOF'`).
 9. **Nunca borres una colección o tabla existente.** Razón: no hay vuelta atrás sin respaldo. Haz en su lugar: crea una nueva y migra. Comprobación: el guardián bloquea `drop()`, `dropCollection`, `dropDatabase`, `DROP TABLE|SCHEMA|DATABASE` y `TRUNCATE`.
