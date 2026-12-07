@@ -37,6 +37,28 @@ class DfaProjectProfileTest(unittest.TestCase):
     self.assertIn("solo si la persona dice que sí", text)
 
 
+class CierreEnLaSesionTest(unittest.TestCase):
+  """Plan 020 (decisión T62): el cierre de tarea se queda en la sesión."""
+
+  def test_dfa_no_invoca_al_agente(self):
+    contract = (uia_lib.REPO_ROOT / "docs/template-dfa-contract.md").read_text(encoding="utf-8")
+    sec6 = contract[contract.index("## 6."):contract.index("## 7.")]
+    self.assertIn("T62", sec6)
+    self.assertIn("No invoca a `knowledge-harvester`", sec6)
+    self.assertNotRegex(sec6, r"`dfa task close` invoca")
+    self.assertNotIn("CANDIDATOS-HUB", sec6)
+    self.assertIn("3. Descartado (T62)", contract)
+    self.assertNotIn("knowledge-harvester", uia_lib.resolve_profiles(["dfa-project"]).agents)
+
+  def test_el_agente_no_nombra_a_dfa(self):
+    agent = (uia_lib.CORE_DIR / "agents/core/knowledge-harvester.agent.md").read_text(encoding="utf-8")
+    self.assertNotIn("dfa", agent)
+
+  def test_la_cosecha_lee_el_conocimiento_del_proyecto(self):
+    example = json.loads((uia_lib.REPO_ROOT / "harvester/sources.example.json").read_text(encoding="utf-8"))
+    self.assertIn("plans/knowledge.md", example["includePatterns"])
+
+
 class DfaProjectDeployTest(unittest.TestCase):
   def setUp(self) -> None:
     self.project = make_project()

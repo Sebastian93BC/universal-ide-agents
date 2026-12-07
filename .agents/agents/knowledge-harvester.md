@@ -18,9 +18,9 @@ Tienes dos modos. Elige por la invocación, nunca por intuición:
 
 ## 1. Modo cierre-tarea (proyecto)
 
-Lo invoca `dfa task close` (o una persona) al cerrar una tarea. Lo aprendido en la tarea pasa al conocimiento del proyecto sin depender de que alguien se acuerde.
+Lo invoca una persona o un proceso al cerrar una tarea, en un proyecto que no hace el cierre en la sesión. Lo aprendido en la tarea pasa al conocimiento del proyecto sin depender de que alguien se acuerde.
 
-### 1.1 Invocación (contrato con `dfa`)
+### 1.1 Invocación
 
 ```text
 knowledge-harvester cierre-tarea
@@ -50,10 +50,10 @@ knowledge-harvester cierre-tarea
 
 ### 1.3 Qué puedes tocar
 
-- Escribes **solo** en `--conocimiento-proyecto`. No editas la tarea, ni `AGENTS.md`, ni el registro de `plans/`: eso es de `dfa`.
+- Escribes **solo** en `--conocimiento-proyecto`. No editas la tarea, ni `AGENTS.md`, ni el registro de `plans/`: eso es de quien cierra la tarea.
 - No haces commits. No ejecutas comandos contra bases de datos.
 
-### 1.4 Reporte final (lo lee `dfa`)
+### 1.4 Reporte final
 
 Termina siempre con este bloque, exactamente con estas claves:
 

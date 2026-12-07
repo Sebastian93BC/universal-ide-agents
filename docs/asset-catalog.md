@@ -17,7 +17,7 @@ Todos los activos de este catálogo tienen su fuente canónica en `core/` y son 
 | **Core Lifecycle** | `code-reviewer` | Revisión de código y de datos (MongoDB, herramienta de ETL, datos personales) con citas `archivo:línea` y taxonomía de 4 niveles. Se recomienda con la operación diseñada y optimizada, antes del paso a la herramienta o del despliegue. | Lectura y Análisis (`read`, `search`) |
 | **Core Lifecycle** | `docs-steward` | Revisión de documentación antes de publicar una versión: fidelidad al código, estándares del proyecto, CHANGELOG, enlaces y diagramas en SVG o tablas. Propone las correcciones; no edita. | Lectura y Análisis (`read`, `search`) |
 | **Core Lifecycle** | `tdd-cycle` | Ciclo disciplinado Red-Green-Refactor (`pytest`, `dbt unit_tests:`, `Great Expectations`). | Completo (`read`, `search`, `edit`, `execute`) |
-| **Core Lifecycle** | `knowledge-harvester` | Dos modos. **Cierre de tarea** (proyecto): consolida el conocimiento de la tarea en el del proyecto, con las tres rutas recibidas por argumento (contrato con `dfa`, [template-dfa-contract.md](./template-dfa-contract.md)). **Hub**: procesa los reportes de `scripts/harvest.py` y consolida en `core/` (`CREATE`/`UPDATE`/`INVALIDATE`). | Completo (`read`, `search`, `edit`, `execute`) |
+| **Core Lifecycle** | `knowledge-harvester` | Dos modos. **Cierre de tarea** (proyecto): consolida el conocimiento de la tarea en el del proyecto, con las tres rutas recibidas por argumento. Fuera de `dfa-project`: en la plantilla el cierre lo hace la sesión ([template-dfa-contract.md](./template-dfa-contract.md), sección 6). **Hub**: procesa los reportes de `scripts/harvest.py` y consolida en `core/` (`CREATE`/`UPDATE`/`INVALIDATE`). | Completo (`read`, `search`, `edit`, `execute`) |
 
 ---
 

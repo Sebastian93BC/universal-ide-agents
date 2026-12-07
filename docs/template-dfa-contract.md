@@ -132,36 +132,15 @@ El comando comprueba primero que el script existe. En un proyecto recién genera
 
 El guardián es una segunda capa, no una frontera: la frontera es que el agente no tenga el secreto (modelo "usar sin leer", decisión T30 de la plantilla).
 
-## 6. Cierre de tarea: `knowledge-harvester cierre-tarea`
+## 6. Cierre de tarea: en la sesión
 
-Al cerrar una tarea, `dfa task close` invoca al agente `knowledge-harvester` con este mensaje. Las tres rutas van siempre por argumento porque la estructura de la tarea (decisión A5) es provisional: el agente no supone ningún nombre.
+El cierre de una tarea lo hace el agente de la sesión, no `dfa` (decisión T62 de la plantilla).
 
-```text
-knowledge-harvester cierre-tarea
-  --tarea <carpeta de la tarea>
-  --conocimiento-tarea <archivo de conocimiento de la tarea>
-  --conocimiento-proyecto <archivo de conocimiento del proyecto>
-```
+- **`dfa task close`** comprueba que la tarea puede cerrarse y marca el plan como cerrado. No invoca a `knowledge-harvester` ni a ningún agente, no redacta conocimiento y no hace commits.
+- **El agente de la sesión** escribe, según el `AGENTS.md` del proyecto, el conocimiento de la tarea, el del proyecto (`plans/knowledge.md`, decisión T37) y la línea de `plans/registry.md`.
+- **El perfil `dfa-project` no despliega `knowledge-harvester`**, y no hay que añadirlo.
 
-**Qué hace `dfa` antes:** comprueba que la tarea puede cerrarse, con sus propias reglas, y que el archivo de conocimiento de la tarea tiene contenido o dice explícitamente "nada nuevo".
-
-**Qué hace el agente:** lee el conocimiento de la tarea y lo consolida en el del proyecto con `CREATE` / `UPDATE` / `INVALIDATE`, una idea por entrada y su origen `(origen: <tarea>, AAAA-MM-DD)`. Escribe **solo** en `--conocimiento-proyecto`, y lo crea si no existe. No hace commits ni copia secretos. El procedimiento completo está en `core/agents/core/knowledge-harvester.agent.md`, sección 1.
-
-**Qué devuelve.** Termina siempre con este bloque, que `dfa` lee:
-
-```text
-RESULTADO: consolidado | nada-nuevo | error
-CAMBIOS: <n> (CREATE <a>, UPDATE <b>, INVALIDATE <c>)
-CANDIDATOS-HUB: <k>
-DETALLE:
-- <clase> · <CREATE|UPDATE|INVALIDATE> · <resumen de una línea>
-```
-
-**Qué hace `dfa` después:** con `RESULTADO: error` no cierra la tarea; con `consolidado` o `nada-nuevo`, deja la entrada en `plans/` y sigue. Los `CANDIDATOS-HUB` son aprendizajes genéricos que la cosecha periódica de este repositorio puede llevar a `core/`.
-
-**Con el perfil `dfa-project`, `knowledge-harvester` no se despliega.** Mientras `dfa task close` no exista, el cierre lo hace el chat según el `AGENTS.md` del proyecto. Cuando exista, se decide si `dfa` llama al agente (y se añade al perfil) o si el cierre sigue en el chat.
-
-**Por decidir en la plantilla (paso 3, `dfa task close`):** cómo lanza `dfa` al agente en cada IDE (Claude Code o Antigravity sin interfaz) y dónde vive el archivo de conocimiento del proyecto. Este contrato fija solo el mensaje y la respuesta.
+Fuera de la plantilla, el modo cierre-tarea de `knowledge-harvester` sigue disponible para quien lo invoque: su mensaje, su procedimiento y su bloque de respuesta están en `core/agents/core/knowledge-harvester.agent.md`, sección 1. La cosecha periódica de este repositorio (`scripts/harvest.py`) no depende de ese bloque: recorre las carpetas configuradas, `plans/knowledge.md` incluido.
 
 ## 7. Nota de traspaso
 
@@ -172,7 +151,7 @@ La skill `session-handoff` deja al final de la sesión, en el archivo de estado 
 1. Incluir el submódulo por HTTPS en `.modules/universal-ide-agents` (sección 2).
 2. Conectar el guardián en su `.claude/settings.json` (sección 5).
    - Si el equipo o un proceso automático clona por SSH, aplicar la sección 2.1 o 2.2 en esa máquina.
-3. En `dfa task close`, invocar `knowledge-harvester cierre-tarea` con las tres rutas y leer el bloque de respuesta (sección 6). Pendiente de decidir: hoy `dfa-project` no despliega el agente.
+3. Descartado (T62): `dfa task close` no invoca a ningún agente; el cierre lo escribe la sesión (sección 6).
 4. En `dfa doctor`, llamar a `check.py --project` (sección 4).
 5. Designar en su capa de `AGENTS.md` el archivo de estado de la tarea para la nota de traspaso (sección 7).
 6. Su capa de `AGENTS.md` repite hoy los límites. Que digan lo mismo que la regla `three-level-limits`; si una cambia, cambiar la otra.
