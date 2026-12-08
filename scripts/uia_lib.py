@@ -21,6 +21,8 @@ CORE_DIR = REPO_ROOT / "core"
 PROFILES_DIR = REPO_ROOT / "profiles"
 MCP_TEMPLATE = CORE_DIR / "mcp" / "templates" / "data-eng-full.mcp.json"
 GUARD_HOOK = CORE_DIR / "hooks" / "universal-ide-agents-guard.py"
+# Conecta el guardián en Antigravity (plan 022). Solo lo escribe el despliegue en un proyecto.
+ANTIGRAVITY_HOOKS = CORE_DIR / "hooks" / "antigravity.hooks.json"
 CHANGELOG = REPO_ROOT / "CHANGELOG.md"
 SANITIZATION_RULES = REPO_ROOT / "harvester" / "schema" / "sanitization_rules.json"
 # Términos propios de quien mantiene el repositorio (sus clientes); ignorado por git.
@@ -34,7 +36,7 @@ TARGET_ROOTS = {"antigravity": ".agents", "claude": ".claude", "vscode": ".githu
 
 # Subcarpetas que la compilación gestiona por completo en cada raíz.
 MANAGED_SUBDIRS = {
-    "antigravity": ("skills", "rules", "agents"),
+    "antigravity": ("skills", "rules", "agents", "hooks"),
     "claude": ("skills", "rules", "agents", "hooks"),
     "vscode": ("skills", "instructions", "agents"),
 }
@@ -43,6 +45,8 @@ MCP_OUTPUTS = {
     "claude": ".claude/mcp.example.json",
 }
 GUARD_OUTPUT = ".claude/hooks/universal-ide-agents-guard.py"
+ANTIGRAVITY_GUARD_OUTPUT = ".agents/hooks/universal-ide-agents-guard.py"
+ANTIGRAVITY_HOOKS_OUTPUT = ".agents/hooks.json"
 MANIFEST_PATH = ".agents/universal-ide-agents.json"
 ROOT_FILES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
 
@@ -297,8 +301,13 @@ def full_selection(assets: dict[str, dict[str, Asset]] | None = None) -> Selecti
 # --- Compilación -------------------------------------------------------------
 
 def render(selection: Selection, targets: tuple[str, ...] | list[str] = TARGETS,
-           assets: dict[str, dict[str, Asset]] | None = None) -> dict[str, bytes]:
-  """Archivos compilados {ruta relativa: contenido} para la selección y los IDE pedidos."""
+           assets: dict[str, dict[str, Asset]] | None = None, connect_guard: bool = False) -> dict[str, bytes]:
+  """Archivos compilados {ruta relativa: contenido} para la selección y los IDE pedidos.
+
+  Con `connect_guard` (el despliegue en un proyecto) añade `.agents/hooks.json`, que
+  conecta el guardián en Antigravity. La compilación de este repositorio no lo añade:
+  como en Claude Code, aquí está el script pero nada lo conecta.
+  """
   assets = assets or inventory()
   out: dict[str, bytes] = {}
 
@@ -338,6 +347,10 @@ def render(selection: Selection, targets: tuple[str, ...] | list[str] = TARGETS,
 
   if "claude" in targets and GUARD_HOOK.exists():
     out[GUARD_OUTPUT] = GUARD_HOOK.read_bytes()
+  if "antigravity" in targets and GUARD_HOOK.exists():
+    out[ANTIGRAVITY_GUARD_OUTPUT] = GUARD_HOOK.read_bytes()
+    if connect_guard:
+      out[ANTIGRAVITY_HOOKS_OUTPUT] = ANTIGRAVITY_HOOKS.read_bytes()
 
   return out
 

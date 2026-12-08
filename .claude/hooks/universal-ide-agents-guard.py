@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guardián de límites en tres niveles para Claude Code (hook PreToolUse).
+"""Guardián de límites en tres niveles para Claude Code y Antigravity (hook PreToolUse).
 
 Aplica las comprobaciones de la regla `three-level-limits`:
 
@@ -29,6 +29,12 @@ Se conecta desde `.claude/settings.json` del proyecto:
   "hooks": {"PreToolUse": [{"matcher": "Bash|Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit",
     "hooks": [{"type": "command",
       "command": "[ ! -f \\"$CLAUDE_PROJECT_DIR/.claude/hooks/universal-ide-agents-guard.py\\" ] || python3 \\"$CLAUDE_PROJECT_DIR\\"/.claude/hooks/universal-ide-agents-guard.py"}]}]}
+
+En Antigravity (`--antigravity`, plan 022) lo conecta `.agents/hooks.json`, que despliega
+la capa (fuente: `core/hooks/antigravity.hooks.json`). Antigravity lanza el hook desde
+`.agents/`. Traduce sus herramientas a las de Claude Code (`ANTIGRAVITY_TOOLS`) y responde
+`{"decision": "deny"|"force_ask", "reason": ...}`; sin objeción o ante un error, nada y
+código 0, porque allí `{}` deniega y un código distinto de 0 bloquea la llamada.
 """
 
 from __future__ import annotations
@@ -156,6 +162,29 @@ SUBSHELL_RE = re.compile(r"\$\(|`|<\(|>\(")
 
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 PATH_TOOLS = {"Read", "Grep", "Glob"} | EDIT_TOOLS
+
+# --- Antigravity (plan 022) ---------------------------------------------------
+
+# Herramientas de Antigravity vistas en una carpeta de prueba (Antigravity IDE 2.10.0):
+# nombre -> (herramienta de Claude Code, {argumento de Antigravity: argumento de Claude Code}).
+# Solo se miran esos argumentos: el texto que escriben write_file o edit_file no cuenta.
+ANTIGRAVITY_TOOLS = {
+    "run_command": ("Bash", {"CommandLine": "command"}),
+    "read_file": ("Read", {"Path": "file_path"}),
+    "write_file": ("Write", {"Path": "file_path"}),
+    "edit_file": ("Edit", {"Path": "file_path"}),
+}
+# Mandan texto a una orden que ya corre (zsh, python3): todo su texto se revisa como Bash.
+# En Antigravity IDE 2.10.0 es `manage_task` con {"Action": "send_input", "Input": ...};
+# `send_command_input` está en el binario de agy.
+ANTIGRAVITY_INPUT_TOOLS = {"manage_task", "send_command_input"}
+# En una herramienta desconocida, un argumento de orden se revisa como Bash, uno de patrón
+# de archivos (el `Includes` de grep_search, una lista) como el glob de Grep y uno de ruta
+# como ruta; sea texto o lista de textos. El texto que se busca (Query, Pattern) no es una
+# ruta: no cuenta.
+COMMAND_ARG_RE = re.compile(r"command|input", re.IGNORECASE)
+GLOB_ARG_RE = re.compile(r"glob|include", re.IGNORECASE)
+PATH_ARG_RE = re.compile(r"path|dir|file", re.IGNORECASE)
 
 
 def _is_env_path(path: str) -> bool:
@@ -490,7 +519,70 @@ def evaluate(event: dict) -> tuple[str, str] | None:
   return None
 
 
-def main() -> int:
+def _antigravity_to_claude(event: dict) -> list[dict]:
+  """Las llamadas de Claude Code equivalentes a una de Antigravity, para `evaluate`."""
+  call = event.get("toolCall")
+  args = call.get("args") if isinstance(call, dict) else None
+  if not isinstance(args, dict):
+    return []
+  name = call.get("name")
+  cwd = event.get("cwd") or next(iter(event.get("workspacePaths") or []), None)
+
+  def claude(tool: str, tool_input: dict) -> dict:
+    return {"tool_name": tool, "tool_input": tool_input, "cwd": cwd}
+
+  if name in ANTIGRAVITY_TOOLS:
+    tool, mapping = ANTIGRAVITY_TOOLS[name]
+    tool_input = {dst: args[src] for src, dst in mapping.items() if isinstance(args.get(src), str)}
+    return [claude(tool, tool_input)] if tool_input else []
+  texts = [(key, item) for key, value in args.items()
+           for item in (value if isinstance(value, list) else [value]) if isinstance(item, str)]
+  if name in ANTIGRAVITY_INPUT_TOOLS:
+    return [claude("Bash", {"command": value}) for _, value in texts]
+  out: list[dict] = []
+  for key, value in texts:
+    if COMMAND_ARG_RE.search(key):
+      out.append(claude("Bash", {"command": value}))
+    elif GLOB_ARG_RE.search(key):
+      out.append(claude("Grep", {"glob": value}))
+    elif PATH_ARG_RE.search(key):
+      out.append(claude("Read", {"file_path": value}))
+  return out
+
+
+def evaluate_antigravity(event: dict) -> dict | None:
+  """La respuesta para Antigravity, o None si no hay nada que objetar.
+
+  "Preguntar primero" es `force_ask`: con `ask`, Antigravity no pregunta si su
+  preset de permisos ya lo permite.
+  """
+  deny: list[str] = []
+  ask: list[str] = []
+  for claude_event in _antigravity_to_claude(event):
+    result = evaluate(claude_event)
+    if result:
+      (deny if result[0] == "deny" else ask).append(result[1])
+  if deny:
+    return {"decision": "deny", "reason": " ".join(deny)}
+  if ask:
+    return {"decision": "force_ask", "reason": " ".join(ask)}
+  return None
+
+
+def main(argv: list[str] | None = None) -> int:
+  argv = sys.argv[1:] if argv is None else argv
+  if "--antigravity" in argv:
+    # En Antigravity, `{}` deniega y un código distinto de 0 bloquea la llamada. Sin
+    # objeción, o ante cualquier error del guardián, nada en stdout y código 0: deja
+    # pasar, como Claude Code.
+    try:
+      event = json.load(sys.stdin)
+      result = evaluate_antigravity(event) if isinstance(event, dict) else None
+    except Exception:  # noqa: BLE001 - el guardián es una segunda capa; no debe bloquear al agente
+      result = None
+    if result:
+      sys.stdout.write(json.dumps(result, ensure_ascii=False))
+    return 0
   try:
     event = json.load(sys.stdin)
   except (json.JSONDecodeError, ValueError) as exc:

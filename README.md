@@ -52,7 +52,7 @@ python3 .modules/universal-ide-agents/scripts/check.py --project .
 
 Verifica la lista, que cada archivo instalado sigue igual y que `AGENTS.md`, `CLAUDE.md` y `GEMINI.md` no cambiaron.
 
-**5. Opcional: activa el guardián en Claude Code.** El archivo `.claude/hooks/universal-ide-agents-guard.py` ya está instalado; para activarlo, añade el bloque `hooks` de [docs/template-dfa-contract.md](docs/template-dfa-contract.md), sección 5, a tu `.claude/settings.json`. Para los servidores MCP, copia el ejemplo instalado (`.claude/mcp.example.json` o `.agents/mcp_config.example.json`) a la ruta de tu IDE y define las variables de entorno.
+**5. Opcional: activa el guardián en Claude Code.** En Antigravity se activa solo con el despliegue (`.agents/hooks.json`). El archivo `.claude/hooks/universal-ide-agents-guard.py` ya está instalado; para activarlo, añade el bloque `hooks` de [docs/template-dfa-contract.md](docs/template-dfa-contract.md), sección 5, a tu `.claude/settings.json`. Para los servidores MCP, copia el ejemplo instalado (`.claude/mcp.example.json` o `.agents/mcp_config.example.json`) a la ruta de tu IDE y define las variables de entorno.
 
 **Actualizar:** `git submodule update --remote .modules/universal-ide-agents` y repite el paso 3. Lo que ya no corresponde al perfil se borra; lo que editaste se conserva y se avisa.
 

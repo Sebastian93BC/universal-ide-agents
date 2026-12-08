@@ -10,6 +10,8 @@ Cómo llega la capa genérica a un proyecto y qué carga cada IDE. El contrato c
 | :--- | :--- | :--- |
 | Antigravity (`antigravity`) | `agents/`, `skills/`, `rules/` | `.agents/agents/<n>.md`, `.agents/skills/<n>/`, `.agents/rules/<n>.md` |
 | Antigravity | `mcp/templates/` (filtrado por perfil) | `.agents/mcp_config.example.json` |
+| Antigravity | `hooks/universal-ide-agents-guard.py` | `.agents/hooks/universal-ide-agents-guard.py` |
+| Antigravity | `hooks/antigravity.hooks.json` (solo al desplegar en un proyecto) | `.agents/hooks.json` |
 | Claude Code (`claude`) | `agents/`, `skills/`, `rules/` | `.claude/agents/<n>.md`, `.claude/skills/<n>/`, `.claude/rules/<n>.md` |
 | Claude Code | `hooks/universal-ide-agents-guard.py` | `.claude/hooks/universal-ide-agents-guard.py` |
 | Claude Code | `mcp/templates/` (filtrado por perfil) | `.claude/mcp.example.json` |
@@ -57,6 +59,11 @@ git submodule update --remote .modules/universal-ide-agents
 - `.agents/rules/*.md` se lee a un solo nivel. Cada regla necesita frontmatter con `trigger` (`always_on`, `model_decision`, `glob` o `manual`); si falta o no es válido, **la descarta en silencio**. `validate_and_build.py` lo comprueba. El límite es de 24.000 bytes por regla y de 20.000 tokens entre todas las reglas activas. Este repositorio se impone 12.000 caracteres.
 - `.agents/skills/<carpeta>/SKILL.md`, a un nivel; `description` es obligatoria y `name` toma por defecto el nombre de la carpeta. Agentes propios en `.agents/agents/<n>.md`. MCP en `.agents/mcp_config.json`.
 - No lee `.antigravity-instructions.md`, que por eso se eliminó.
+- **Hooks del proyecto en `.agents/hooks.json`** (comprobado el 2026-12-08 en Antigravity IDE 2.10.0):
+  - `PreToolUse` se lanza desde `.agents/`;
+  - `deny` bloquea y `force_ask` pregunta, pero `ask` no pregunta con el preset `Auto`;
+  - `{}` deniega y un código distinto de 0 bloquea la llamada.
+  - Lo usa el guardián (contrato, sección 5.1).
 
 **Claude Code**, comprobado en una sesión real el 2026-11-25: `CLAUDE.md` importa `AGENTS.md` con `@AGENTS.md`, y carga `.claude/rules/*.md`, `.claude/skills/` y `.claude/agents/`. Los hooks se declaran en `.claude/settings.json` (ver el contrato, sección 5).
 

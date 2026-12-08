@@ -131,7 +131,12 @@ Si el resultado es "Sin cambios", el proyecto ya estaba al día. Después, confi
 
 El despliegue sale con código 2 cuando hay conflictos y no escribe nada en ese caso.
 
-## 11. Activar el guardián en Claude Code
+## 11. Activar el guardián
+
+En **Antigravity** se activa solo: el despliegue escribe `.agents/hooks.json`, que lo conecta. Si tu proyecto ya tenía un `.agents/hooks.json` propio, el despliegue lo marca como conflicto y no escribe nada.
+
+En **Claude Code**:
+
 
 El archivo `.claude/hooks/universal-ide-agents-guard.py` se instala solo. Para que Claude Code lo use, añade a `.claude/settings.json` del proyecto el bloque `hooks` que aparece en [template-dfa-contract.md](./template-dfa-contract.md), sección 5. El guardián pide confirmación antes de desplegar, de hacer commit o de escribir en una base de un ambiente del cliente, y bloquea la lectura de `.env` y el borrado de colecciones.
 

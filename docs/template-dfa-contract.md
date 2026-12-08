@@ -73,7 +73,7 @@ Con esto, la URL del submódulo sigue en HTTPS y git la traduce a SSH con la lla
   - el guardián, y ningún servidor MCP.
 
   Los perfiles `data-eng-*` son para otros proyectos. Para módulos con Dagster aún no hay un perfil de la plantilla: se decide cuando haya un proyecto así.
-- **Qué escribe.** Solo bajo `.agents/`, `.claude/` y `.github/`: agentes, skills, reglas, el guardián `.claude/hooks/universal-ide-agents-guard.py`, los ejemplos MCP filtrados por perfil y el manifiesto. No crea `plans/` ni toca la raíz.
+- **Qué escribe.** Solo bajo `.agents/`, `.claude/` y `.github/`: agentes, skills, reglas, el guardián (`.claude/hooks/universal-ide-agents-guard.py` y `.agents/hooks/universal-ide-agents-guard.py`), `.agents/hooks.json`, que lo conecta en Antigravity (sección 5.1), los ejemplos MCP filtrados por perfil y el manifiesto. No crea `plans/` ni toca la raíz.
 - **Idempotente.** Con la misma fuente y los mismos perfiles, volver a desplegar no cambia ningún byte, tampoco la fecha del manifiesto.
 - **Limpieza.** Borra lo que desplegó antes y ya no toca, por ejemplo al cambiar de perfil. Conserva y avisa si alguien lo editó.
 - **Conflictos.** Si un archivo destino existe y no es suyo, o lo editó alguien, no escribe nada y sale con código 2. `--force` sobrescribe.
@@ -111,7 +111,7 @@ Los cambios en `AGENTS.md`, `CLAUDE.md` o `GEMINI.md` desde el último despliegu
 
 ## 5. El guardián de límites
 
-La regla `three-level-limits` tiene once límites y cada uno se comprueba en `.claude/hooks/universal-ide-agents-guard.py`. El despliegue deja el script, pero conectarlo es cosa de `.claude/settings.json`, que es de la plantilla:
+La regla `three-level-limits` tiene once límites y cada uno se comprueba en el guardián, `universal-ide-agents-guard.py`. En Claude Code, el despliegue deja el script en `.claude/hooks/`, pero conectarlo es cosa de `.claude/settings.json`, que es de la plantilla:
 
 ```json
 {
@@ -131,6 +131,25 @@ La regla `three-level-limits` tiene once límites y cada uno se comprueba en `.c
 El comando comprueba primero que el script existe. En un proyecto recién generado, antes de desplegar la capa, el script no existe: sin esa comprobación, `python3` falla en cada llamada a una herramienta y el agente queda bloqueado. Con el archivo ausente, el comando no hace nada y sale con código 0. Con el archivo presente, la parte `||` ejecuta el guardián.
 
 El guardián es una segunda capa, no una frontera: la frontera es que el agente no tenga el secreto (modelo "usar sin leer", decisión T30 de la plantilla).
+
+### 5.1 En Antigravity
+
+Comprobado el 2026-12-08 en Antigravity IDE 2.10.0, en una carpeta de prueba.
+
+- **Quién lo conecta:** el despliegue escribe `.agents/hooks.json`, que es de la capa, como el resto de `.agents/`. La plantilla no tiene que hacer nada.
+- **Si el proyecto ya tiene su propio `.agents/hooks.json`:** el despliegue lo trata como conflicto y no escribe nada (código 2).
+- **El script** va en `.agents/hooks/universal-ide-agents-guard.py`.
+- **La orden** sale con código 0 si falta el script o falta `python3`. Antigravity la lanza desde `.agents/`.
+- **Las herramientas de Antigravity se revisan como las de Claude Code:**
+  - `run_command` como Bash;
+  - `read_file`, `write_file` y `edit_file` como Read, Write y Edit, mirando solo su `Path`;
+  - el texto que se escribe en una orden ya abierta (`manage_task` con `send_input`, y `send_command_input`) como Bash;
+  - en una herramienta desconocida, los argumentos de orden (`Command`, `Input`), de patrón de archivos (`Glob`, `Include`, como el `Includes` de `grep_search`) y de ruta (`Path`, `Dir`, `File`), sean texto o lista de textos.
+- **Respuestas:**
+  - para bloquear, `deny`;
+  - para preguntar, `force_ask`: con `ask`, el preset `Auto` no pregunta;
+  - sin objeción, nada y código 0.
+- **Dos diferencias con Claude Code, comprobadas:** en Antigravity, `{}` deniega y un código distinto de 0 bloquea la llamada. Por eso el guardián se traga sus propios errores y sale con 0: si falla, deja pasar, como en Claude Code.
 
 ## 6. Cierre de tarea: en la sesión
 

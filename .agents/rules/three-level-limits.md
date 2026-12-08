@@ -7,7 +7,7 @@ applyTo: "**"
 
 # Límites en tres niveles
 
-Cada regla tiene una sola restricción, su razón y cómo se comprueba. El guardián `.claude/hooks/universal-ide-agents-guard.py` (Claude Code, hook `PreToolUse`) aplica las comprobaciones; es una segunda capa, no una frontera de seguridad: la frontera es que el agente no tenga el secreto.
+Cada regla tiene una sola restricción, su razón y cómo se comprueba. El guardián `universal-ide-agents-guard.py` (hook `PreToolUse` de Claude Code, en `.claude/hooks/`, y de Antigravity, en `.agents/hooks/`) aplica las comprobaciones; es una segunda capa, no una frontera de seguridad: la frontera es que el agente no tenga el secreto.
 
 Buscar o leer el nombre de un comando no es ejecutarlo. Para los puntos 2, 3, 4, 9 y 11 y para el programa `security` del punto 10, el guardián no cuenta los tramos que empiezan por `grep`, `rg`, `cat`, `head`, `tail`, `ls`, `find` sin `-exec` ni `-delete`, o `git log|grep|show|diff`. Tampoco cuenta, para ningún punto, el cuerpo de un heredoc que escriben `cat` o `tee`: es texto. Leer un `.env` o un llavero sigue prohibido (puntos 7 y 10).
 

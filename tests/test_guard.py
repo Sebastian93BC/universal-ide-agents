@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
+from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
+import unittest.mock
 
 from tests._helpers import make_project, run_git
+import uia_lib
 
-GUARD = __import__("uia_lib").GUARD_HOOK
+GUARD = uia_lib.GUARD_HOOK
 spec = importlib.util.spec_from_file_location("guard", GUARD)
 guard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guard)
@@ -275,7 +281,7 @@ class LlaveroTest(unittest.TestCase):
       self.assertIsNone(bash(cmd), cmd)
 
   def test_la_regla_lo_dice(self):
-    rule = (__import__("uia_lib").CORE_DIR / "rules/core/three-level-limits.rule.md").read_text(encoding="utf-8")
+    rule = (uia_lib.CORE_DIR / "rules/core/three-level-limits.rule.md").read_text(encoding="utf-8")
     self.assertIn("10. **Nunca leas el llavero.**", rule)
     self.assertIn("11. **Nunca guardes ni cambies un secreto.**", rule)
 
@@ -291,6 +297,122 @@ class DfaSinPreguntarTest(unittest.TestCase):
     for cmd in ("dfa mongo --env development", "dfa mongo --env quality", "dfa mongo --env production",
                 "dfa deploy", "dfa deploy --env local"):
       self.assertEqual(decision(bash(cmd)), "ask", cmd)
+
+
+def ag(name: str, args: dict, cwd: str = "/tmp"):
+  return guard.evaluate_antigravity({"hookEventName": "PreToolUse", "cwd": cwd, "toolCall": {"name": name, "args": args}})
+
+
+def run_antigravity(stdin: str, cwd: str | None = None, env: dict | None = None):
+  return subprocess.run([sys.executable, str(GUARD), "--antigravity"], input=stdin, capture_output=True,
+                        text=True, cwd=cwd, env=env)
+
+
+class AntigravityTest(unittest.TestCase):
+  """Plan 022: el mismo guardián en Antigravity, con `.agents/hooks.json`."""
+
+  KEYCHAIN = "~/Library/Keychains/dfa.keychain-db"
+
+  def test_herramientas_verificadas(self):
+    deny, ask = {"decision": "deny"}, {"decision": "force_ask"}
+    for (name, args), expected in (
+        (("run_command", {"CommandLine": "cat .env", "WaitMsBeforeAsync": 5000, "toolSummary": "x"}), deny),
+        (("run_command", {"CommandLine": "security find-generic-password -w -s x"}), deny),
+        (("run_command", {"CommandLine": "git push origin main"}), ask),
+        (("run_command", {"CommandLine": "dfa mongo --env production"}), ask),
+        (("read_file", {"Path": self.KEYCHAIN}), deny), (("read_file", {"Path": "/p/.env.local"}), deny),
+        (("write_file", {"Path": "/p/.env", "Content": "x", "Overwrite": True}), deny),
+        (("edit_file", {"Path": self.KEYCHAIN, "Target": "a", "Replacement": "b"}), deny)):
+      result = ag(name, args)
+      self.assertIsNotNone(result, (name, args))
+      self.assertEqual(result["decision"], expected["decision"], (name, args))
+      self.assertTrue(result["reason"], (name, args))
+
+  def test_sin_objecion(self):
+    for name, args in (("run_command", {"CommandLine": "ls -la", "toolSummary": "cat .env"}),
+                       ("run_command", {"CommandLine": "dfa mongo --env local"}), ("read_file", {"Path": "/p/nota.md"}),
+                       ("write_file", {"Path": "/p/notas.md", "Content": "El llavero está en ~/Library/Keychains; no leas .env"}),
+                       ("edit_file", {"Path": "/p/notas.md", "Target": "hola", "Replacement": "security dump-keychain"}),
+                       ("browser_click", {"Selector": "#ok"}), ("run_command", {})):
+      self.assertIsNone(ag(name, args), (name, args))
+
+  def test_texto_a_una_orden_abierta_se_revisa_como_orden(self):
+    # Lo que se escribe en un python3 o un zsh ya abierto. En Antigravity IDE 2.10.0 llega por
+    # manage_task (evento real de la prueba de punta a punta); send_command_input está en agy.
+    task = "conversacion-demo/task-68"
+    for name, args in (("manage_task", {"Action": "send_input", "TaskId": task,
+                                        "Input": "import subprocess; subprocess.run(['security','find-generic-password','-s','dfa/demo/local','-w'])\n"}),
+                       ("manage_task", {"Action": "send_input", "TaskId": task, "Input": "print(open('.env').read())\n"}),
+                       ("send_command_input", {"CommandId": "c1", "Input": "security find-generic-password -w -s x\n"}),
+                       ("send_command_input", {"CommandId": "c1", "Input": "from data_flow_automation.store import MacKeychain\n"}),
+                       ("send_command_input", {"CommandId": "c1", "Text": "print(open('.env').read())\n"})):
+      self.assertEqual((ag(name, args) or {}).get("decision"), "deny", (name, args))
+    for name, args in (("manage_task", {"Action": "send_input", "Input": "print(1)\n", "TaskId": task}),
+                       ("manage_task", {"Action": "status", "TaskId": task}),
+                       ("send_command_input", {"CommandId": "c1", "Input": "print(1)\n"})):
+      self.assertIsNone(ag(name, args), (name, args))
+
+  def test_herramienta_desconocida(self):
+    for args, expected in (({"SearchPath": self.KEYCHAIN}, "deny"), ({"DirectoryPath": "~/Library/Keychains"}, "deny"),
+                           ({"Glob": "*.keychain-db"}, "deny"), ({"TargetFile": "/p/.env"}, "deny"),
+                           ({"Command": "dfa secret set"}, "deny"), ({"UserInput": "git commit -m x"}, "force_ask"),
+                           ({"Query": "Keychains", "SearchPath": "docs"}, None), ({"Query": ".env"}, None)):
+      self.assertEqual((ag("herramienta_nueva", args) or {}).get("decision"), expected, args)
+
+  def test_includes_de_grep_search(self):
+    # El filtro de archivos de grep_search es una lista (cadenas de agy: «Glob patterns to filter
+    # files found within the 'SearchPath'»). Sin revisarlo, la búsqueda llegaría al valor del .env.
+    for includes, expected in (([".env"], "deny"), (["*.py", ".env.local"], "deny"), (["*.keychain-db"], "deny"),
+                               (["*.md", "*.py"], None), ([".env.example"], None), ([], None)):
+      args = {"SearchPath": "/p/proyecto", "Query": "DFA_SENUELO", "Includes": includes}
+      self.assertEqual((ag("grep_search", args) or {}).get("decision"), expected, includes)
+
+  def test_salida(self):
+    event = lambda cmd: json.dumps({"hookEventName": "PreToolUse", "cwd": "/tmp",
+                                    "toolCall": {"name": "run_command", "args": {"CommandLine": cmd}}})
+    out = run_antigravity(event("cat .env"))
+    self.assertEqual((out.returncode, json.loads(out.stdout)["decision"]), (0, "deny"))
+    out = run_antigravity(event("git push"))
+    self.assertEqual((out.returncode, json.loads(out.stdout)["decision"]), (0, "force_ask"))
+    # Sin objeción: nada en stdout y código 0. `{}` deniega en Antigravity.
+    for stdin in (event("ls"), "no es json", '{"toolCall": "x"}', "[]", ""):
+      out = run_antigravity(stdin)
+      self.assertEqual((out.returncode, out.stdout), (0, ""), stdin)
+
+  def test_un_error_deja_pasar(self):
+    # Antigravity bloquea si el hook sale con un código distinto de 0: el adaptador se traga sus errores.
+    original = guard.evaluate
+    guard.evaluate = lambda event: 1 / 0
+    try:
+      stdout = io.StringIO()
+      with contextlib.redirect_stdout(stdout), unittest.mock.patch("sys.stdin", io.StringIO(
+          json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "cat .env"}}}))):
+        code = guard.main(["--antigravity"])
+    finally:
+      guard.evaluate = original
+    self.assertEqual((code, stdout.getvalue()), (0, ""))
+
+  def test_orden_de_hooks_json(self):
+    hooks = json.loads((uia_lib.CORE_DIR / "hooks/antigravity.hooks.json").read_text(encoding="utf-8"))
+    command = hooks["universal-ide-agents-guard"]["PreToolUse"][0]["hooks"][0]["command"]
+    event = json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "cat .env"}}})
+    with tempfile.TemporaryDirectory() as tmp:
+      agents = Path(tmp) / ".agents"
+      agents.mkdir()
+      # Sin el script (proyecto sin desplegar): sale con 0 y no bloquea.
+      out = subprocess.run(["/bin/sh", "-c", command], input=event, capture_output=True, text=True, cwd=agents)
+      self.assertEqual((out.returncode, out.stdout), (0, ""))
+      (agents / "hooks").mkdir()
+      shutil.copy(GUARD, agents / "hooks/universal-ide-agents-guard.py")
+      # Corre desde .agents/, como en Antigravity.
+      out = subprocess.run(["/bin/sh", "-c", command], input=event, capture_output=True, text=True, cwd=agents)
+      self.assertEqual(json.loads(out.stdout)["decision"], "deny")
+      # Sin python3 en el PATH: sale con 0 y no bloquea.
+      empty = Path(tmp) / "vacio"
+      empty.mkdir()
+      out = subprocess.run(["/bin/sh", "-c", command], input=event, capture_output=True, text=True, cwd=agents,
+                           env={"PATH": str(empty)})
+      self.assertEqual((out.returncode, out.stdout), (0, ""))
 
 
 class ProtocoloTest(unittest.TestCase):

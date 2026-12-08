@@ -124,6 +124,30 @@ class DeployTest(unittest.TestCase):
     self.assertFalse((self.project / ".github").exists())
     self.assertTrue((self.project / ".agents/universal-ide-agents.json").is_file())
 
+  def test_guardian_en_antigravity(self):
+    # Plan 022: el despliegue conecta el guardián en Antigravity; la compilación de este repositorio, no.
+    code, out = self.deploy("--profile", "core")
+    self.assertEqual(code, 0, out)
+    self.assertEqual((self.project / ".agents/hooks/universal-ide-agents-guard.py").read_bytes(), uia_lib.GUARD_HOOK.read_bytes())
+    self.assertEqual((self.project / ".agents/hooks.json").read_bytes(), uia_lib.ANTIGRAVITY_HOOKS.read_bytes())
+    manifest = json.loads((self.project / ".agents/universal-ide-agents.json").read_text())
+    self.assertIn(".agents/hooks.json", manifest["files"])
+    files = uia_lib.render(uia_lib.full_selection())
+    self.assertIn(".agents/hooks/universal-ide-agents-guard.py", files)
+    self.assertNotIn(".agents/hooks.json", files)
+
+  def test_hooks_json_ajeno_es_conflicto(self):
+    foreign = self.project / ".agents/hooks.json"
+    foreign.parent.mkdir(parents=True, exist_ok=True)
+    foreign.write_text('{"propio": {}}\n')
+    code, out = self.deploy("--profile", "core")
+    self.assertEqual(code, 2, out)
+    self.assertEqual(foreign.read_text(), '{"propio": {}}\n')
+
+  def test_sin_antigravity_no_hay_hooks_json(self):
+    self.deploy("--target", "claude", "--profile", "core")
+    self.assertFalse((self.project / ".agents/hooks.json").exists())
+
   def test_perfil_inexistente_falla(self):
     code, out = self.deploy("--profile", "no-existe")
     self.assertEqual(code, 1, out)

@@ -15,7 +15,7 @@ Fuente única de agentes, skills, reglas, hook y plantillas MCP de ingeniería d
 | Ruta | Qué es |
 | :--- | :--- |
 | `core/agents/`, `core/skills/`, `core/rules/` | La fuente. Categoría `hub`: solo para este repositorio, nunca se despliega. |
-| `core/hooks/` | El guardián de límites (`PreToolUse` de Claude Code). |
+| `core/hooks/` | El guardián de límites (`PreToolUse` de Claude Code y de Antigravity, con `antigravity.hooks.json`). |
 | `core/mcp/` | El catálogo y la plantilla de servidores MCP. |
 | `profiles/*.json` | Qué se despliega. `data-eng-base` (núcleo, MongoDB, modelado) más una herramienta (`data-eng-n8n`, `data-eng-dagster-duckdb`), unidos con `extends`. |
 | `scripts/` | `uia_lib.py` (inventario y compilación compartidos), `validate_and_build.py`, `deploy.py`, `check.py`, `scan_sensitive.py`. |

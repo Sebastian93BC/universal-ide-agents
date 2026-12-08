@@ -163,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Error de perfil: {exc}", file=sys.stderr)
     return 1
 
-  files = uia_lib.render(selection, targets)
+  files = uia_lib.render(selection, targets, connect_guard=True)
   bad = [rel for rel in files if not rel.startswith(ALLOWED_ROOTS)]
   if bad:  # salvaguarda: la compilación nunca debe producir rutas fuera de las tres raíces
     print(f"Error interno: rutas fuera de .agents/, .claude/, .github/: {bad}", file=sys.stderr)

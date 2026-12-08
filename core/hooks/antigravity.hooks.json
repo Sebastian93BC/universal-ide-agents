@@ -1,0 +1,16 @@
+{
+  "universal-ide-agents-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f ./hooks/universal-ide-agents-guard.py ] || ! command -v python3 >/dev/null 2>&1 || python3 ./hooks/universal-ide-agents-guard.py --antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
