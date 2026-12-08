@@ -4,7 +4,10 @@
 Aplica las comprobaciones de la regla `three-level-limits`:
 
 - Nunca (deny): leer `.env`/`.env.*` (salvo `.env.example`), imprimir secretos,
-  borrar colecciones o tablas.
+  borrar colecciones o tablas, leer el llavero (el programa `security` salvo
+  `list-keychains` sin `-s` y `show-keychain-info`; el almacén de dfa,
+  `data_flow_automation.store` y `MacKeychain`; la carpeta `Keychains` y los
+  archivos `.keychain`/`.keychain-db`) y `dfa secret` salvo `dfa secret log`.
 - Preguntar primero (ask): escribir en bases de ambientes del cliente,
   desplegar, `git commit` / `git push`, `docker run` sin `--rm` y borrar
   volúmenes de Docker (`docker volume rm|remove|prune`,
@@ -13,8 +16,8 @@ Aplica las comprobaciones de la regla `three-level-limits`:
   cuando esa rama existe.
 
 Buscar o leer el nombre de un comando (`grep`, `cat`, `git log`...) no es ejecutarlo:
-esos tramos no cuentan para ambientes, despliegues, git ni borrados. Leer un `.env`
-sigue prohibido. El cuerpo de un heredoc que escriben cat o tee es texto, y nombrar
+esos tramos no cuentan para ambientes, despliegues, git, borrados, `security` ni
+`dfa secret`. Leer un `.env` o un llavero sigue prohibido. El cuerpo de un heredoc que escriben cat o tee es texto, y nombrar
 la variable de un secreto en un texto que no la expande no es imprimirla.
 
 Lee el evento JSON de stdin y, si hay algo que decir, escribe en stdout
@@ -23,7 +26,7 @@ Es una segunda capa, no una frontera de seguridad. Solo biblioteca estándar.
 
 Se conecta desde `.claude/settings.json` del proyecto:
 
-  "hooks": {"PreToolUse": [{"matcher": "Bash|Read|Grep|Edit|Write|MultiEdit|NotebookEdit",
+  "hooks": {"PreToolUse": [{"matcher": "Bash|Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit",
     "hooks": [{"type": "command",
       "command": "[ ! -f \\"$CLAUDE_PROJECT_DIR/.claude/hooks/universal-ide-agents-guard.py\\" ] || python3 \\"$CLAUDE_PROJECT_DIR\\"/.claude/hooks/universal-ide-agents-guard.py"}]}]}
 """
@@ -69,6 +72,42 @@ FILE_REDIRECT_RE = re.compile(r"(?<![0-9&])1?>>?[ \t]*(?!&|/dev/(?:stdout|stderr
 HERESTRING_SECRET_RE = re.compile(
     r"\b(?:cat|tee)\b[^;&|\n]*<<<[^;&|\n]*\$\{?" + SECRET_VAR + r"\}?", re.IGNORECASE
 )
+
+# --- Nunca: el llavero y los secretos de dfa (plan 021) -------------------------
+
+# Subcomandos de `security` según `man security` (macOS). Solo pasan dos, y
+# `list-keychains` sin `-s`, que reescribe la lista de búsqueda de llaveros.
+SECURITY_SUBCOMMANDS = frozenset("""
+help list-keychains default-keychain login-keychain create-keychain delete-keychain lock-keychain
+unlock-keychain set-keychain-settings set-keychain-password show-keychain-info dump-keychain
+create-keypair add-generic-password add-internet-password add-certificates find-generic-password
+delete-generic-password set-generic-password-partition-list find-internet-password
+delete-internet-password set-internet-password-partition-list find-key set-key-partition-list
+find-certificate find-identity delete-certificate delete-identity set-identity-preference
+get-identity-preference create-db export import cms install-mds add-trusted-cert remove-trusted-cert
+dump-trust-settings user-trust-settings-enable trust-settings-export trust-settings-import verify-cert
+authorize authorizationdb execute-with-privileges leaks smartcards list-smartcards export-smartcard error
+""".split())
+SECURITY_ALLOWED = {"list-keychains", "show-keychain-info"}
+# El programa, solo o con su ruta (`/usr/bin/security`).
+SECURITY_RE = re.compile(r"(?<![\w.$-])(?:[\w.~-]*/)*security(?![\w.-])")
+# Principio de un comando: inicio del tramo (también tras `sudo`, `env`, `xargs`... o
+# `VAR=valor`) o justo después de `$(`, de una comilla invertida o de un `(` que abre.
+COMMAND_START_RE = re.compile(
+    r"(?:^|\$\(|`|(?:^|\s)[({])\s*"
+    r"(?:(?:sudo|env|command|exec|nohup|time|xargs)(?:\s+-\S+)*\s+|\w+=\S*\s+)*$"
+)
+SECURITY_INTERACTIVE_RE = re.compile(r"-[hilqv]*[ip][hilqv]*")
+# El almacén de secretos de dfa, que llama a `security` por dentro: el comando no lo nombra.
+DFA_KEYCHAIN_API_RE = re.compile(
+    r"\bMacKeychain\b|\bdata_flow_automation\.store\b"
+    r"|\bfrom\s+data_flow_automation\s+import\b[^;\n]*\bstore\b"
+)
+# La carpeta `Keychains` o un archivo de llavero. APFS no distingue mayúsculas.
+KEYCHAIN_RE = re.compile(r"(?<![\w.-])Keychains(?![\w.-])|\.keychain(?:-db)?(?![\w-])", re.IGNORECASE)
+# `dfa secret` y lo que lo sigue: solo pasa `log`, que muestra nombres y nunca valores.
+DFA_SECRET_RE = re.compile(r"\bdfa(?:\s+--?[\w-]+(?:=\S+)?)*\s+secret\b(?:\s+([^\s;&|)]+))?")
+DFA_SECRET_ALLOWED = {"log"}
 
 # --- Nunca: borrar colecciones o tablas -------------------------------------
 
@@ -268,6 +307,56 @@ def _env_read_in_command(command: str) -> str | None:
   return None
 
 
+def _security_call(segment: str) -> str | None:
+  """El uso del programa `security` que el punto 10 bloquea, o None.
+
+  Al principio de un comando solo pasan `list-keychains` (sin `-s`) y `show-keychain-info`.
+  En otro sitio (`bash -c '…'`, `subprocess.run(['security', …])`) se bloquea si lo sigue
+  un subcomando de verdad: `git commit -m "fix security issue"` no lo usa.
+  """
+  for m in SECURITY_RE.finditer(segment):
+    tokens = re.findall(r"[^\s'\",\[\]()`]+", segment[m.end():])
+    interactive, i = False, 0
+    while i < len(tokens) and tokens[i].startswith("-"):
+      interactive = interactive or bool(SECURITY_INTERACTIVE_RE.fullmatch(tokens[i]))
+      i += 1
+    sub = tokens[i] if i < len(tokens) else None
+    allowed = sub in SECURITY_ALLOWED and not (sub == "list-keychains" and "-s" in tokens[i + 1:])
+    if interactive:
+      return "security -i"
+    if COMMAND_START_RE.search(segment[:m.start()]):
+      if not allowed:
+        return f"security {sub}" if sub else "security"
+    elif sub in SECURITY_SUBCOMMANDS and not allowed:
+      return f"security {sub}"
+  return None
+
+
+def _keychain_named(command: str) -> str | None:
+  """La palabra que nombra la carpeta `Keychains` o un archivo de llavero (punto 10).
+
+  Cuenta en todos los tramos, también en los que solo leen: leer es justo lo prohibido.
+  No cuenta en `security list-keychains|show-keychain-info`, que reciben el llavero.
+  """
+  for segment in _segments(command):
+    m = KEYCHAIN_RE.search(segment)
+    if not m:
+      continue
+    if SECURITY_RE.match(segment) and not SUBSHELL_RE.search(segment) and _security_call(segment) is None:
+      continue
+    return next((w for w in segment.split() if KEYCHAIN_RE.search(w)), m.group(0))
+  return None
+
+
+def _dfa_secret(segments: list[str]) -> str | None:
+  """`dfa secret` con cualquier subcomando salvo `log` (punto 11)."""
+  for segment in segments:
+    for m in DFA_SECRET_RE.finditer(segment):
+      if m.group(1) not in DFA_SECRET_ALLOWED:
+        return f"dfa secret {m.group(1)}" if m.group(1) else "dfa secret"
+  return None
+
+
 def _remote_db(command: str) -> str | None:
   # El cliente y la variable se buscan en lo que el shell expande: `echo 'mongosh "$URI"'`
   # solo nombra el comando. La URI y el host, en el comando tal cual (van entre comillas).
@@ -337,6 +426,12 @@ def evaluate(event: dict) -> tuple[str, str] | None:
     pattern = tool_input.get("glob") or tool_input.get("pattern")
     if tool in {"Grep", "Glob"} and isinstance(pattern, str) and re.search(r"(^|/)\.env(\b|\*)", pattern) and ".env.example" not in pattern:
       deny.append("Nunca leas credenciales: el patrón incluye archivos .env.")
+    # Punto 10. El `pattern` de Grep es el texto que se busca, no una ruta: no cuenta.
+    paths = [tool_input.get(k) for k in ("file_path", "path", "notebook_path")]
+    paths.append(tool_input.get("glob") if tool == "Grep" else tool_input.get("pattern") if tool == "Glob" else None)
+    hit = next((p for p in paths if isinstance(p, str) and KEYCHAIN_RE.search(p)), None)
+    if hit:
+      deny.append(f"Nunca leas el llavero: '{hit}' está en Keychains o es un archivo de llavero. Para saber si el llavero está, dfa doctor.")
 
   if tool == "Bash":
     command, printed_heredocs = _heredocs(str(tool_input.get("command", "")))
@@ -349,6 +444,18 @@ def evaluate(event: dict) -> tuple[str, str] | None:
         or any(SECRET_EXPANSION_RE.search(body) for body in printed_heredocs)):
       deny.append("Nunca imprimas un secreto: el comando muestra variables de entorno.")
     executed = _executed(command)
+    security = next((s for s in map(_security_call, executed) if s), None)
+    if security:
+      deny.append(f"Nunca leas el llavero: '{security}'. Usa los comandos de dfa, que leen el secreto sin mostrarlo; para saber si el llavero está, dfa doctor.")
+    m = _search(DFA_KEYCHAIN_API_RE, executed)
+    if m:
+      deny.append(f"Nunca leas el llavero: '{m.group(0)}' lo lee por dentro con security. Usa los comandos de dfa, que leen el secreto sin mostrarlo.")
+    keychain = _keychain_named(command)
+    if keychain:
+      deny.append(f"Nunca leas el llavero: el comando nombra '{keychain}'. Para saber si el llavero está, dfa doctor.")
+    secret = _dfa_secret(executed)
+    if secret:
+      deny.append(f"Nunca guardes ni cambies un secreto: '{secret}' lo ejecuta la persona en su terminal. Solo 'dfa secret log' está permitido.")
     for rx in DROP_RES:
       m = _search(rx, executed)
       if m:

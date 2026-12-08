@@ -187,6 +187,112 @@ class TextoQueNoImprimeTest(unittest.TestCase):
       self.assertEqual(decision(bash(cmd)), expected, cmd)
 
 
+def tool(name: str, **tool_input):
+  return guard.evaluate({"tool_name": name, "tool_input": tool_input, "cwd": "/tmp"})
+
+
+class LlaveroTest(unittest.TestCase):
+  """Plan 021: nunca leer el llavero ni tocar un secreto con `dfa secret`."""
+
+  KEYCHAIN = "~/Library/Keychains/dfa.keychain-db"
+
+  def test_security_se_bloquea(self):
+    for cmd in ("security find-generic-password -s dfa/demo/local -w", "security find-generic-password -a demo -g",
+                "security find-internet-password -s ejemplo -w", "security dump-keychain -d",
+                "security export -t identities -f pkcs12 -o x.p12", "security unlock-keychain",
+                "security add-generic-password -s x -a y -w z", "security delete-generic-password -s x",
+                "security set-generic-password-partition-list -S apple-tool: -s x",
+                "security set-key-partition-list -S apple-tool:", "/usr/bin/security find-generic-password -w -s x",
+                "sudo security dump-keychain", "security -v find-generic-password -w -s x", "security help", "security",
+                "X=$(security find-generic-password -w -s x) && echo listo",
+                "env -i security find-generic-password -w -s x", "bash -c 'security find-generic-password -w -s x'",
+                "python3 -c \"import subprocess; subprocess.run(['security', 'find-generic-password', '-w', '-s', 'x'])\"",
+                "echo find-generic-password -w -s x | security -i", "security -p prompt",
+                "security list-keychains -d user -s dfa.db",
+                "git commit -m 'no usar security find-generic-password'"):
+      result = bash(cmd)
+      self.assertEqual(decision(result), "deny", cmd)
+      self.assertIn("llavero", result[1], cmd)
+
+  def test_security_que_pasa(self):
+    for cmd in ("security list-keychains", "security list-keychains -d user", "/usr/bin/security list-keychains",
+                f"security show-keychain-info {self.KEYCHAIN}", 'grep -rn "security find-generic-password" docs',
+                "man security", "which security", "git log --grep security", "echo 'revisión de security pendiente'",
+                "cat > notas.md <<'EOF'\nsecurity find-generic-password -s dfa/demo/local -w\nEOF"):
+      self.assertIsNone(bash(cmd), cmd)
+    self.assertEqual(decision(bash('git commit -m "fix security issue"')), "ask")
+
+  def test_almacen_de_dfa(self):
+    # El almacén de dfa llama a security por dentro: el comando no nombra security.
+    for cmd in ("python3 -c \"from data_flow_automation.store import MacKeychain; print(MacKeychain().read('dfa/demo/local'))\"",
+                "python3 - <<'EOF'\nfrom data_flow_automation.store import MacKeychain\nprint(MacKeychain().read('dfa/demo/local'))\nEOF",
+                "bash -c 'python3 -c \"import data_flow_automation.store as s; print(s.MacKeychain().read(1))\"'",
+                "python3 -c \"from data_flow_automation import store; print(store.read('x'))\"",
+                "uv run python -c \"import importlib; importlib.import_module('data_flow_automation.store')\"",
+                "python3 -m data_flow_automation.store", "git commit -m 'usar MacKeychain'", "echo MacKeychain"):
+      result = bash(cmd)
+      self.assertEqual(decision(result), "deny", cmd)
+      self.assertIn("llavero", result[1], cmd)
+    for cmd in ("grep -rn MacKeychain src/", "cat src/data_flow_automation/store.py",
+                "cat > leer.py <<'EOF'\nfrom data_flow_automation.store import MacKeychain\nEOF",
+                "python3 -c \"import data_flow_automation.cli\"", "pytest tests/test_store.py"):
+      self.assertIsNone(bash(cmd), cmd)
+
+  def test_llavero_por_herramienta(self):
+    for name, args in (("Read", {"file_path": self.KEYCHAIN}), ("Read", {"file_path": "/Library/Keychains/System.keychain"}),
+                       ("Read", {"file_path": "/tmp/copia/dfa.keychain-db"}), ("Glob", {"pattern": "**/*.keychain-db"}),
+                       ("Glob", {"pattern": "*", "path": "~/Library/Keychains"}),
+                       ("Grep", {"pattern": "dfa", "path": "~/Library/Keychains"}),
+                       ("Grep", {"pattern": "dfa", "glob": "*.keychain-db"}),
+                       ("Write", {"file_path": "~/library/keychains/x.keychain-db", "content": "x"})):
+      result = tool(name, **args)
+      self.assertEqual(decision(result), "deny", (name, args))
+      self.assertIn("llavero", result[1], (name, args))
+    for name, args in (("Grep", {"pattern": "Keychains", "path": "docs"}), ("Grep", {"pattern": "keychain-db", "path": "."}),
+                       ("Read", {"file_path": "docs/keychain.md"}), ("Glob", {"pattern": "docs/**/*.md"})):
+      self.assertIsNone(tool(name, **args), (name, args))
+
+  def test_llavero_por_comando(self):
+    for cmd in (f"cat {self.KEYCHAIN}", "ls ~/Library/Keychains", 'ls "$HOME/Library/Keychains"',
+                "ls -la ${HOME}/Library/Keychains/", "find ~ -name '*.keychain-db'", f"cp {self.KEYCHAIN} /tmp/x",
+                f"test -f {self.KEYCHAIN} && echo hay", "strings dfa.keychain-db", "cd ~/Library/Keychains && ls",
+                "cd ~/Library && ls Keychains", f"grep -c dfa {self.KEYCHAIN}",
+                "echo 'el llavero está en ~/Library/Keychains'"):
+      result = bash(cmd)
+      self.assertEqual(decision(result), "deny", cmd)
+      self.assertIn("llavero", result[1], cmd)
+    for cmd in ("ls ~/Library", "cat > notas.md <<'EOF'\nEl llavero está en ~/Library/Keychains.\nEOF",
+                "ssh-add --apple-use-keychain ~/.ssh/id_ed25519", "git config credential.helper osxkeychain"):
+      self.assertIsNone(bash(cmd), cmd)
+
+  def test_dfa_secret_salvo_log(self):
+    for cmd in ("dfa secret init", "dfa secret set", "dfa secret set --env local MONGODB_URI", "dfa secret",
+                "dfa secret get X", "uv run dfa secret set", "dfa --verbose secret set", "echo x | dfa secret set"):
+      result = bash(cmd)
+      self.assertEqual(decision(result), "deny", cmd)
+      self.assertIn("dfa secret", result[1], cmd)
+    for cmd in ("dfa secret log", "dfa secret log --env local", 'grep -rn "dfa secret set" docs'):
+      self.assertIsNone(bash(cmd), cmd)
+
+  def test_la_regla_lo_dice(self):
+    rule = (__import__("uia_lib").CORE_DIR / "rules/core/three-level-limits.rule.md").read_text(encoding="utf-8")
+    self.assertIn("10. **Nunca leas el llavero.**", rule)
+    self.assertIn("11. **Nunca guardes ni cambies un secreto.**", rule)
+
+
+class DfaSinPreguntarTest(unittest.TestCase):
+  """Plan 021: el llavero no cambia lo que preguntan los comandos de dfa."""
+
+  def test_sin_preguntar(self):
+    for cmd in ("dfa mongo --env local", "dfa env", "dfa doctor", "dfa secret log"):
+      self.assertIsNone(bash(cmd), cmd)
+
+  def test_siguen_preguntando(self):
+    for cmd in ("dfa mongo --env development", "dfa mongo --env quality", "dfa mongo --env production",
+                "dfa deploy", "dfa deploy --env local"):
+      self.assertEqual(decision(bash(cmd)), "ask", cmd)
+
+
 class ProtocoloTest(unittest.TestCase):
   def test_salida_json_de_claude_code(self):
     event = json.dumps({"tool_name": "Bash", "tool_input": {"command": "cat .env"}, "cwd": "/tmp"})

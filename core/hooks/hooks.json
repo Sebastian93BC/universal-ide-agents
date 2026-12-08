@@ -7,7 +7,7 @@
       "matcher": "Bash|Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit",
       "script": "core/hooks/universal-ide-agents-guard.py",
       "deployedTo": ".claude/hooks/universal-ide-agents-guard.py",
-      "description": "Aplica la regla three-level-limits: bloquea leer .env, imprimir secretos y borrar colecciones o tablas; pide confirmación para escribir en ambientes del cliente, desplegar, commit/push y editar fuera de la rama local."
+      "description": "Aplica la regla three-level-limits: bloquea leer .env, imprimir secretos, borrar colecciones o tablas, leer el llavero (security, ~/Library/Keychains) y dfa secret salvo log; pide confirmación para escribir en ambientes del cliente, desplegar, commit/push y editar fuera de la rama local."
     }
   ],
   "repositoryChecks": [
