@@ -1,3 +1,11 @@
+---
+titulo: Catálogo de activos
+estado: vigente
+revisado: 2026-12-09
+para: ambos
+etiquetas: [agentes, mcp]
+---
+
 # Catálogo Maestro de Activos (`universal-ide-agents` v3.0.0)
 
 Todos los activos de este catálogo tienen su fuente canónica en `core/` y son compilados y validados por `scripts/validate_and_build.py` hacia **Antigravity (`.agents/`)**, **Claude Code (`.claude/`)** y **VS Code GitHub Copilot (`.github/`)**. Qué llega a cada proyecto lo decide su perfil (sección 3); los activos de la categoría **Hub** solo existen en este repositorio.

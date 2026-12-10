@@ -5,8 +5,8 @@ Modo repositorio (por defecto, `make check`):
   core/ válido (YAML, 12k, Mermaid, términos, triggers), compilado sincronizado
   con core/, sin copias de conflicto (`SKILL 2.md`), punteros de una línea,
   tope de líneas de AGENTS.md, `name` de cada skill igual a su carpeta,
-  perfiles resolubles, documentos indexados y enlaces vivos, y escáner de
-  datos sensibles.
+  perfiles resolubles, documentos indexados y enlaces vivos, cabecera de los
+  documentos para personas, y escáner de datos sensibles.
 
 Modo proyecto (`--project DIR`, tras desplegar):
   manifiesto `.agents/universal-ide-agents.json` presente y completo,
@@ -31,6 +31,12 @@ import uia_lib
 REPO = uia_lib.REPO_ROOT
 POINTER = "@AGENTS.md"
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+
+# Cabecera de los documentos para personas (plan 024; modelo: paso 13 de la plantilla).
+DOC_FIELDS = ("titulo", "estado", "revisado", "para", "etiquetas")
+DOC_STATES = {"vigente", "borrador", "obsoleto"}
+DOC_AUDIENCES = {"persona", "agente", "ambos"}
+DOC_TAGS = {"estructura", "instalacion", "agentes", "guardian", "mcp", "ide", "contrato", "harvester", "mantenimiento", "versiones"}
 
 
 class Report:
@@ -221,6 +227,44 @@ def check_docs_indexed() -> tuple[list[str], list[str]]:
   return problems, []
 
 
+def people_docs(root: Path) -> list[Path]:
+  """README.md, CHANGELOG.md y docs/*.md: los que lee una persona. Agentes, skills y reglas llevan el front matter de su IDE."""
+  return [p for p in [root / "README.md", root / "CHANGELOG.md", *sorted((root / "docs").glob("*.md"))] if p.is_file()]
+
+
+def doc_header_problems(path: Path) -> list[str]:
+  lines = path.read_text(encoding="utf-8").splitlines()
+  if not lines or lines[0].strip() != "---" or "---" not in lines[1:]:
+    return ["sin cabecera (bloque --- al principio)"]
+  fields: dict[str, str] = {}
+  for line in lines[1:lines.index("---", 1)]:
+    key, _, value = line.partition(":")
+    fields[key.strip()] = value.strip()
+  problems = [f"falta el campo {f}" for f in DOC_FIELDS if not fields.get(f)]
+  problems += [f"campo desconocido {k}" for k in fields if k not in DOC_FIELDS]
+  if fields.get("estado") and fields["estado"] not in DOC_STATES:
+    problems.append(f"estado {fields['estado']!r} no es vigente, borrador ni obsoleto")
+  if fields.get("para") and fields["para"] not in DOC_AUDIENCES:
+    problems.append(f"para {fields['para']!r} no es persona, agente ni ambos")
+  if fields.get("revisado") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields["revisado"]):
+    problems.append("revisado no es AAAA-MM-DD")
+  tags = fields.get("etiquetas", "")
+  if tags:
+    if not (tags.startswith("[") and tags.endswith("]")):
+      problems.append("etiquetas no es una lista [a, b]")
+    else:
+      bad = [t for t in (x.strip() for x in tags[1:-1].split(",")) if t and t not in DOC_TAGS]
+      problems += [f"etiqueta fuera del vocabulario: {t}" for t in bad]
+  return problems
+
+
+def check_doc_headers(root: Path = REPO) -> list[str]:
+  problems = []
+  for doc in people_docs(root):
+    problems += [f"{doc.relative_to(root)}: {p}" for p in doc_header_problems(doc)]
+  return problems
+
+
 def check_sensitive() -> tuple[list[str], list[str]]:
   import scan_sensitive
 
@@ -245,6 +289,7 @@ def run_repo(report: Report) -> None:
   report.check("perfiles resolubles", check_profiles())
   problems, warnings = check_docs_indexed()
   report.check("documentos indexados y enlaces vivos", problems, warnings)
+  report.check("cabecera de los documentos para personas", check_doc_headers())
   problems, warnings = check_sensitive()
   report.check("sin datos sensibles en lo publicado", problems, warnings)
 

@@ -1,3 +1,11 @@
+---
+titulo: universal-ide-agents
+estado: vigente
+revisado: 2026-12-09
+para: ambos
+etiquetas: [estructura, instalacion]
+---
+
 # universal-ide-agents
 
 Agentes, skills y reglas de ingeniería de datos que se escriben una vez y se instalan en cualquier proyecto para Claude Code, Antigravity y GitHub Copilot a la vez. La instalación copia los archivos donde cada IDE los busca y no toca las instrucciones propias del proyecto (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`).
@@ -13,7 +21,14 @@ Qué hace cada uno está en [docs/asset-catalog.md](docs/asset-catalog.md); qué
 
 ## Instalarlo en un proyecto
 
-Hace falta `git` y `python3`, 3.9 o superior. No se instala ningún paquete.
+### Requisitos
+
+- **git**, para el submódulo.
+- **python3**, 3.9 o superior, para el despliegue y la verificación. Solo biblioteca estándar: no se instala ningún paquete.
+- **Un IDE de los tres:** Claude Code, Antigravity o VS Code con GitHub Copilot. El guardián actúa en Claude Code y en Antigravity.
+- **make**, opcional, solo para desarrollar este repositorio.
+
+### Los pasos
 
 **1. Añádelo como submódulo**, desde la raíz de tu proyecto. Funciona por HTTPS, sin llave SSH:
 
@@ -58,6 +73,19 @@ Verifica la lista, que cada archivo instalado sigue igual y que `AGENTS.md`, `CL
 
 **Quitarlo:** borra los archivos que lista `.agents/universal-ide-agents.json`, el propio archivo y el submódulo.
 
+### Todo junto
+
+Para un proyecto de `template-data-flow-automation`, de principio a fin:
+
+```bash
+git submodule add -b main https://github.com/Sebastian93BC/universal-ide-agents.git .modules/universal-ide-agents   # 1. añadirlo
+.modules/universal-ide-agents/scripts/deploy-to-project.sh --profile dfa-project --dry-run .                         # 2. ver qué haría
+.modules/universal-ide-agents/scripts/deploy-to-project.sh --profile dfa-project .                                   # 3. instalarlo
+python3 .modules/universal-ide-agents/scripts/check.py --project .                                                   # 4. comprobarlo
+git add .modules .gitmodules .agents .claude .github && git commit -m "chore: universal-ide-agents"                   # 5. guardarlo
+git submodule update --remote .modules/universal-ide-agents                                                          # 6. más adelante, traer la versión nueva y repetir 2 a 5
+```
+
 ## Cómo está organizado este repositorio
 
 | Carpeta | Qué es | ¿Se edita? |
@@ -77,6 +105,7 @@ Por ejemplo, la regla `core/rules/core/three-level-limits.rule.md` se copia como
 1. Edita en `core/`. Una skill nueva va en `core/skills/<categoría>/<nombre>/SKILL.md`, y el campo `name` debe ser igual al nombre de la carpeta; si no, el IDE la ignora sin avisar. Añádela a un perfil y a `docs/asset-catalog.md`.
 2. Genera las copias: `python3 scripts/validate_and_build.py`.
 3. Verifica: `make check`. `make` es una herramienta que ya trae macOS y el `Makefile` solo guarda atajos. `make check` comprueba lo mecánico (formato, copias al día, enlaces, que no haya nombres de cliente, correos, tokens ni rutas personales) y corre las pruebas. Lo mismo se ejecuta en cada pull request.
+4. Los documentos para personas (`README.md`, `CHANGELOG.md` y `docs/`) empiezan con una cabecera de cinco campos: `titulo`, `estado` (`vigente`, `borrador` u `obsoleto`), `revisado`, `para` (`persona`, `agente` o `ambos`) y `etiquetas`, de un vocabulario de diez (`scripts/check.py`, `DOC_TAGS`). `make check` la exige. Los agentes, skills y reglas conservan el front matter que pide cada IDE.
 
 Las instrucciones para los agentes que trabajan aquí están en [AGENTS.md](AGENTS.md).
 
@@ -102,6 +131,12 @@ Qué lee y dónde se configura en `harvester/sources.local.json`. Si prefieres o
 | `fileExtensions`, `excludeDirs` | Extensiones admitidas y carpetas que se saltan, como `node_modules` o `.venv`. |
 
 Los nombres de tus clientes van en `harvester/sanitization.local.json` (`{"forbiddenClientTerms": ["ACME"]}`), que git ignora. Se suman a los de `harvester/schema/sanitization_rules.json` y los usan el informe, el validador y el escáner. El harvester nunca recorre este mismo repositorio.
+
+## Estado y versiones
+
+La última versión publicada en [CHANGELOG.md](CHANGELOG.md) es la `3.1.0`, del 2026-11-25; lo hecho desde entonces está en su sección `Unreleased`. El repositorio todavía no tiene etiquetas de git, así que los proyectos siguen `main`; la primera etiqueta está planificada y, desde ella, cada proyecto fijará el submódulo a una versión.
+
+Para publicar una versión: la sección `Unreleased` pasa a `## X.Y.Z`, con la fecha; el despliegue escribe en el manifiesto de cada proyecto la primera versión que encuentra en el `CHANGELOG.md`; sobre ese commit va una etiqueta anotada `vX.Y.Z`, y se suben juntos con `git push origin main vX.Y.Z`.
 
 ## Más documentación
 

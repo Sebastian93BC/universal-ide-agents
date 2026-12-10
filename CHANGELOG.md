@@ -1,3 +1,11 @@
+---
+titulo: Changelog
+estado: vigente
+revisado: 2026-12-09
+para: persona
+etiquetas: [versiones]
+---
+
 <!-- markdownlint-disable MD033 -->
 
 # Changelog
@@ -32,6 +40,7 @@ This file follows Semantic Versioning and records meaningful changes to the shar
 
 ### Added
 
+- **Header on documents for people.** `README.md`, `CHANGELOG.md` and `docs/*.md` start with a five-field header (`titulo`, `estado`, `revisado`, `para`, `etiquetas` from a ten-word vocabulary), the same form as the template's documents. `make check` requires it (`check.py`, `check_doc_headers`); agents, skills and rules keep the front matter their IDE expects. README: requirements, an end-to-end example, and a status and versions section.
 - **Profile `dfa-project`** for `template-data-flow-automation` projects: an explicit list with no `extends`. Three agents that are recommended at their moment (`code-reviewer`, `data-modeling-architect`, `docs-steward`), the skills `task-plan`, `session-handoff`, `evidence-verification`, `universal-ide-agents-usage` and `mongodb-schema-design`, the rules `three-level-limits` and `mongodb-bson-and-merge-invariants`, the guard, and no MCP servers. `docs/template-dfa-contract.md` now deploys it; `knowledge-harvester` is not included until `dfa task close` exists.
 - Skills `universal-ide-agents-usage`, `git-tags-and-releases` and `gitlab-ssh-access` (profile `core`).
 - `docs/usage-guide.md`: installation, profiles, deploy, verify, update, troubleshooting.

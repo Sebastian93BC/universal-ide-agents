@@ -1,3 +1,11 @@
+---
+titulo: Guía de uso: instalar y mantener la capa en un proyecto
+estado: vigente
+revisado: 2026-12-09
+para: persona
+etiquetas: [instalacion, mantenimiento]
+---
+
 # Guía de uso: instalar y mantener la capa en un proyecto
 
 Esta guía es para quien instala `universal-ide-agents` en un proyecto. Cubre el submódulo, el perfil, el despliegue, la verificación y el mantenimiento. Para el detalle de cada IDE, ver [multi-ide-consumption.md](./multi-ide-consumption.md). Para la integración con `template-data-flow-automation`, ver [template-dfa-contract.md](./template-dfa-contract.md).

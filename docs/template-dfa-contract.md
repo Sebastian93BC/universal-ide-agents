@@ -1,3 +1,11 @@
+---
+titulo: Contrato con template-data-flow-automation
+estado: vigente
+revisado: 2026-12-09
+para: ambos
+etiquetas: [contrato, guardian]
+---
+
 # Contrato con `template-data-flow-automation`
 
 Este documento dice qué da `universal-ide-agents` a los proyectos que genera la plantilla y qué espera de ella y de su CLI `dfa`. Es la parte que la plantilla puede dar por fija; lo que todavía es provisional está marcado.

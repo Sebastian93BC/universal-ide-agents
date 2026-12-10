@@ -4,7 +4,7 @@ Fuente única de agentes, skills, reglas, hook y plantillas MCP de ingeniería d
 
 ## Comandos
 
-- `make check`: el verificador único. Valida `core/`, el compilado, los punteros, el índice de documentos y los datos sensibles, y corre las pruebas. Ejecútalo antes de dar algo por terminado.
+- `make check`: el verificador único. Valida `core/`, el compilado, los punteros, el índice de documentos, la cabecera de los documentos para personas (`README.md`, `CHANGELOG.md`, `docs/`) y los datos sensibles, y corre las pruebas. Ejecútalo antes de dar algo por terminado.
 - `python3 scripts/validate_and_build.py`: valida `core/` y compila hacia `.agents/`, `.claude/` y `.github/`. Con `--check-only` solo valida.
 - `scripts/deploy-to-project.sh --dry-run --profile data-eng-n8n /ruta/al/proyecto`: despliega en un proyecto (quita `--dry-run` para escribir). Después, `python3 scripts/check.py --project /ruta/al/proyecto`.
 - `python3 scripts/scan_sensitive.py`: escáner de datos sensibles.

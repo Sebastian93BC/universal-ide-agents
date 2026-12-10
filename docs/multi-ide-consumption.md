@@ -1,3 +1,11 @@
+---
+titulo: Consumo multi-IDE
+estado: vigente
+revisado: 2026-12-09
+para: ambos
+etiquetas: [ide, instalacion]
+---
+
 # Consumo multi-IDE de `universal-ide-agents`
 
 Cómo llega la capa genérica a un proyecto y qué carga cada IDE. El contrato con la plantilla `template-data-flow-automation` (manifiesto, verificador, guardián y cierre de tarea) está en [template-dfa-contract.md](./template-dfa-contract.md).
