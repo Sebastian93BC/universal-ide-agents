@@ -24,7 +24,7 @@ class DocHeadersTest(unittest.TestCase):
 
   def test_the_repository_passes(self) -> None:
     self.assertEqual(check.check_doc_headers(), [])
-    self.assertGreaterEqual(len(check.people_docs(ROOT)), 6)
+    self.assertGreaterEqual(len(check.people_docs(ROOT)), 4)
 
   def test_a_document_without_header_fails(self) -> None:
     (self.root / "docs/b.md").write_text("# Sin cabecera\n", encoding="utf-8")

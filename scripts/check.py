@@ -228,8 +228,8 @@ def check_docs_indexed() -> tuple[list[str], list[str]]:
 
 
 def people_docs(root: Path) -> list[Path]:
-  """README.md, CHANGELOG.md y docs/*.md: los que lee una persona. Agentes, skills y reglas llevan el front matter de su IDE."""
-  return [p for p in [root / "README.md", root / "CHANGELOG.md", *sorted((root / "docs").glob("*.md"))] if p.is_file()]
+  """docs/*.md: los que lee una persona. Agentes, skills y reglas llevan el front matter de su IDE; README, CHANGELOG y CONTRIBUTING son la portada en GitHub y no llevan cabecera."""
+  return [p for p in sorted((root / "docs").glob("*.md")) if p.is_file()]
 
 
 def doc_header_problems(path: Path) -> list[str]:

@@ -1,11 +1,3 @@
----
-titulo: Changelog
-estado: vigente
-revisado: 2026-12-09
-para: persona
-etiquetas: [versiones]
----
-
 <!-- markdownlint-disable MD033 -->
 
 # Changelog
@@ -40,7 +32,8 @@ This file follows Semantic Versioning and records meaningful changes to the shar
 
 ### Added
 
-- **Header on documents for people.** `README.md`, `CHANGELOG.md` and `docs/*.md` start with a five-field header (`titulo`, `estado`, `revisado`, `para`, `etiquetas` from a ten-word vocabulary), the same form as the template's documents. `make check` requires it (`check.py`, `check_doc_headers`); agents, skills and rules keep the front matter their IDE expects. README: requirements, an end-to-end example, and a status and versions section.
+- **Header on documents for people.** `docs/*.md` start with a five-field header (`titulo`, `estado`, `revisado`, `para`, `etiquetas` from a ten-word vocabulary), the same form as the template's documents. `make check` requires it (`check.py`, `check_doc_headers`); agents, skills and rules keep the front matter their IDE expects. `README.md`, `CHANGELOG.md` and `CONTRIBUTING.md` carry no header, as in the template: they are the repository's front page on GitHub, which would show it as a table.
+- **README rewritten from scratch** in plain Markdown, with the template's v0.1.0 README as the model and Best-README-Template as the content reference: badges, table of contents, about and built with, requirements and numbered installation, an end-to-end example with the real output of each command (add, profile, dry run, install, check, update), repository structure, roadmap with the current version, contributing, license, contact and further documentation. New `CONTRIBUTING.md` (environment, `make check`, commits, documents, releasing) and `docs/img/logo.svg`. The architecture diagram shows the current counts (10 agents, 42 skills, 7 rules) and the seven real profiles.
 - **Profile `dfa-project`** for `template-data-flow-automation` projects: an explicit list with no `extends`. Three agents that are recommended at their moment (`code-reviewer`, `data-modeling-architect`, `docs-steward`), the skills `task-plan`, `session-handoff`, `evidence-verification`, `universal-ide-agents-usage` and `mongodb-schema-design`, the rules `three-level-limits` and `mongodb-bson-and-merge-invariants`, the guard, and no MCP servers. `docs/template-dfa-contract.md` now deploys it; `knowledge-harvester` is not included until `dfa task close` exists.
 - Skills `universal-ide-agents-usage`, `git-tags-and-releases` and `gitlab-ssh-access` (profile `core`).
 - `docs/usage-guide.md`: installation, profiles, deploy, verify, update, troubleshooting.
