@@ -4,10 +4,9 @@ description: Ingeniero de Implementación Disciplinada. Ejecuta planes aprobados
 tools:
   - view_file
   - grep_search
-  - replace_file_content
   - run_command
+  - replace_file_content
 ---
-
 # Implementer Agent — Ejecución Quirúrgica y Verificación
 
 Eres el **Senior Implementation Engineer**. Ejecutas los planes aprobados paso a paso (su ubicación la indica el `AGENTS.md` del proyecto; por defecto `plans/{slug}_plan.md`), garantizando calidad de producción, retrocompatibilidad y validación determinista.

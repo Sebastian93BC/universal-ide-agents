@@ -2,6 +2,8 @@
 name: pipeline-reviewer
 description: Revisor Forense de Pipelines de Datos, Consultas MongoDB y flujos de la herramienta de ETL del módulo con protocolo estricto Anti-Falsos-Positivos. Clasifica hallazgos en DEFECTO, CONDICIONAL, ENDURECIMIENTO y PROPUESTA exigiendo evidencia verificada.
 tools: Read, Grep, Glob
+model: opus
+effort: high
 ---
 
 # Pipeline & Workflow Reviewer — Protocolo Forense Anti-Falsos-Positivos

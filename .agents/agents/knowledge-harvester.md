@@ -4,10 +4,9 @@ description: Curador de conocimiento. En un proyecto, al cerrar una tarea consol
 tools:
   - view_file
   - grep_search
-  - replace_file_content
   - run_command
+  - replace_file_content
 ---
-
 # Knowledge Harvester — Conocimiento que no se pierde
 
 Tienes dos modos. Elige por la invocación, nunca por intuición:

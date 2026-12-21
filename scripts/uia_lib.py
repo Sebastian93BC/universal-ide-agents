@@ -23,6 +23,7 @@ MCP_TEMPLATE = CORE_DIR / "mcp" / "templates" / "data-eng-full.mcp.json"
 GUARD_HOOK = CORE_DIR / "hooks" / "universal-ide-agents-guard.py"
 # Conecta el guardián en Antigravity (plan 022). Solo lo escribe el despliegue en un proyecto.
 ANTIGRAVITY_HOOKS = CORE_DIR / "hooks" / "antigravity.hooks.json"
+ANTIGRAVITY_MODELS_HOOK = CORE_DIR / "hooks" / "universal-ide-agents-models.py"
 CHANGELOG = REPO_ROOT / "CHANGELOG.md"
 SANITIZATION_RULES = REPO_ROOT / "harvester" / "schema" / "sanitization_rules.json"
 # Términos propios de quien mantiene el repositorio (sus clientes); ignorado por git.
@@ -47,6 +48,7 @@ MCP_OUTPUTS = {
 GUARD_OUTPUT = ".claude/hooks/universal-ide-agents-guard.py"
 ANTIGRAVITY_GUARD_OUTPUT = ".agents/hooks/universal-ide-agents-guard.py"
 ANTIGRAVITY_HOOKS_OUTPUT = ".agents/hooks.json"
+ANTIGRAVITY_MODELS_OUTPUT = ".agents/hooks/universal-ide-agents-models.py"
 MANIFEST_PATH = ".agents/universal-ide-agents.json"
 ROOT_FILES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
 
@@ -131,7 +133,8 @@ CLAUDE_TOOLS = {
 }
 ANTIGRAVITY_TOOLS = {
     "read": ["view_file"],
-    "search": ["grep_search"],
+    # Antigravity no siempre entrega grep_search: se busca con comandos (plan 026).
+    "search": ["grep_search", "run_command"],
     "edit": ["replace_file_content"],
     "execute": ["run_command"],
 }
@@ -188,6 +191,20 @@ def translate_tools(text: str, target: str) -> str:
   else:
     raise ToolMappingError(f"destino desconocido: {target}")
   return text.replace(line, replacement, 1)
+
+
+# Campos que solo entiende Claude Code (`model` y `effort` del subagente). Antigravity y
+# Copilot no los aceptan con estos valores, así que se quitan de su frontmatter.
+CLAUDE_ONLY_FIELDS = ("model:", "effort:")
+
+
+def drop_claude_fields(text: str) -> str:
+  """Quita `model:` y `effort:` del frontmatter (no del cuerpo) para los IDE que no los usan."""
+  match = FRONTMATTER_RE.match(text)
+  if not match:
+    return text
+  kept = [line for line in match.group(1).splitlines() if not line.startswith(CLAUDE_ONLY_FIELDS)]
+  return "---\n" + "\n".join(kept) + "\n---\n" + text[match.end():]
 
 
 # --- Inventario --------------------------------------------------------------
@@ -322,11 +339,11 @@ def render(selection: Selection, targets: tuple[str, ...] | list[str] = TARGETS,
   for name in sorted(selection.agents):
     text = assets["agent"][name].source.read_text(encoding="utf-8")
     if "antigravity" in targets:
-      out[f".agents/agents/{name}.md"] = translate_tools(text, "antigravity").encode("utf-8")
+      out[f".agents/agents/{name}.md"] = translate_tools(drop_claude_fields(text), "antigravity").encode("utf-8")
     if "claude" in targets:
       out[f".claude/agents/{name}.md"] = translate_tools(text, "claude").encode("utf-8")
     if "vscode" in targets:
-      out[f".github/agents/{name}.agent.md"] = translate_tools(text, "vscode").encode("utf-8")
+      out[f".github/agents/{name}.agent.md"] = translate_tools(drop_claude_fields(text), "vscode").encode("utf-8")
 
   for name in sorted(selection.rules):
     data = assets["rule"][name].source.read_bytes()
@@ -351,6 +368,8 @@ def render(selection: Selection, targets: tuple[str, ...] | list[str] = TARGETS,
     out[ANTIGRAVITY_GUARD_OUTPUT] = GUARD_HOOK.read_bytes()
     if connect_guard:
       out[ANTIGRAVITY_HOOKS_OUTPUT] = ANTIGRAVITY_HOOKS.read_bytes()
+  if "antigravity" in targets and selection.agents:
+    out[ANTIGRAVITY_MODELS_OUTPUT] = ANTIGRAVITY_MODELS_HOOK.read_bytes()
 
   return out
 

@@ -83,3 +83,6 @@ plans/
 
 # Términos de cliente propios de quien mantiene el repositorio (se suman a los públicos)
 harvester/sanitization.local.json
+
+# Material de estudio local, no del repositorio
+info_for_skills_agents/

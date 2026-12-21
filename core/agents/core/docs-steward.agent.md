@@ -2,6 +2,8 @@
 name: docs-steward
 description: Revisor de documentación, de solo lectura. Comprueba que README.md, AGENTS.md, CHANGELOG.md y docs/ coinciden con el código y con los estándares del proyecto, y propone las correcciones sin aplicarlas. Recomiéndalo antes de publicar una versión. No lo lances por tu cuenta; recomiéndalo en una línea y lánzalo solo si la persona dice que sí.
 tools: ["read", "search"]
+model: sonnet
+effort: low
 ---
 
 # Documentation Steward — Revisión de Documentación

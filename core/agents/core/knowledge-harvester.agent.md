@@ -2,6 +2,8 @@
 name: knowledge-harvester
 description: Curador de conocimiento. En un proyecto, al cerrar una tarea consolida su archivo de conocimiento en el conocimiento del proyecto (modo cierre-tarea, rutas recibidas por argumento). En universal-ide-agents, procesa los reportes de scripts/harvest.py y consolida activos genéricos en core/ (modo hub).
 tools: ["read", "search", "edit", "execute"]
+model: opus
+effort: medium
 ---
 
 # Knowledge Harvester — Conocimiento que no se pierde

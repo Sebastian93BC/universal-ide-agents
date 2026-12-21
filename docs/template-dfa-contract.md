@@ -159,6 +159,14 @@ Comprobado el 2026-12-08 en Antigravity IDE 2.10.0, en una carpeta de prueba.
   - sin objeción, nada y código 0.
 - **Dos diferencias con Claude Code, comprobadas:** en Antigravity, `{}` deniega y un código distinto de 0 bloquea la llamada. Por eso el guardián se traga sus propios errores y sale con 0: si falla, deja pasar, como en Claude Code.
 
+### 5.2 Modelo de cada agente
+
+**Claude Code:** `model` y `effort` van en el frontmatter de cada agente de `.claude/agents/`.
+
+**Antigravity:** su frontmatter solo admite niveles (`flash`, `pro`…), así que el despliegue conecta en `.agents/hooks.json` un segundo hook, `universal-ide-agents-models.py`, que añade el parámetro `Model` a `invoke_subagent` según el agente. La tabla está en `core/hooks/universal-ide-agents-models.py`. Un `Model` que venga en la llamada se respeta. Si el plan no ofrece el modelo, la invocación falla con la lista de válidos y se repite pasando `Model`. Los agentes no deben llevar `model:`, porque anularía el parámetro. Comprobado el 2026-12-21 con la CLI `agy` 1.6.1 y en Antigravity.
+
+**Búsqueda en Antigravity:** los agentes con `search` reciben `grep_search` y `run_command`, porque Antigravity no siempre entrega `grep_search`. Por eso, en Antigravity, los agentes de revisión no son de solo lectura por su lista de herramientas: los límites los ponen el guardián y los permisos de comandos del IDE.
+
 ## 6. Cierre de tarea: en la sesión
 
 El cierre de una tarea lo hace el agente de la sesión, no `dfa` (decisión T62 de la plantilla).

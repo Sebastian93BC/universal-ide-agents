@@ -2,6 +2,8 @@
 name: code-reviewer
 description: Revisor de solo lectura de una operación, un pipeline o un diff, con evidencia en archivo y línea y la taxonomía DEFECTO / CONDICIONAL / ENDURECIMIENTO / PROPUESTA. Recomiéndalo cuando la operación ya está diseñada y optimizada, antes del paso a la herramienta de ETL o del despliegue. No lo lances por tu cuenta; recomiéndalo en una línea, con los archivos a revisar, y lánzalo solo si la persona dice que sí.
 tools: ["read", "search"]
+model: opus
+effort: high
 ---
 
 # Code Reviewer Agent — Auditoría de Código Basada en Evidencia

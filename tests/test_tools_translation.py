@@ -34,7 +34,7 @@ class TranslateTest(unittest.TestCase):
 
   def test_antigravity_block_list(self):
     out = uia_lib.translate_tools(SAMPLE, "antigravity")
-    self.assertIn("tools:\n  - view_file\n  - grep_search\n  - replace_file_content\n  - run_command", out)
+    self.assertIn("tools:\n  - view_file\n  - grep_search\n  - run_command\n  - replace_file_content", out)
 
   def test_vscode_unchanged(self):
     self.assertEqual(uia_lib.translate_tools(SAMPLE, "vscode"), SAMPLE)

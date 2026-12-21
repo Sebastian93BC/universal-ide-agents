@@ -20,6 +20,7 @@ Cómo llega la capa genérica a un proyecto y qué carga cada IDE. El contrato c
 | Antigravity | `mcp/templates/` (filtrado por perfil) | `.agents/mcp_config.example.json` |
 | Antigravity | `hooks/universal-ide-agents-guard.py` | `.agents/hooks/universal-ide-agents-guard.py` |
 | Antigravity | `hooks/antigravity.hooks.json` (solo al desplegar en un proyecto) | `.agents/hooks.json` |
+| Antigravity | `hooks/universal-ide-agents-models.py` (modelo de cada subagente; [contrato](./template-dfa-contract.md), sección 5.2) | `.agents/hooks/` |
 | Claude Code (`claude`) | `agents/`, `skills/`, `rules/` | `.claude/agents/<n>.md`, `.claude/skills/<n>/`, `.claude/rules/<n>.md` |
 | Claude Code | `hooks/universal-ide-agents-guard.py` | `.claude/hooks/universal-ide-agents-guard.py` |
 | Claude Code | `mcp/templates/` (filtrado por perfil) | `.claude/mcp.example.json` |
