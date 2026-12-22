@@ -171,11 +171,11 @@ Comprobado el 2026-12-08 en Antigravity IDE 2.10.0, en una carpeta de prueba.
 
 El cierre de una tarea lo hace el agente de la sesión, no `dfa` (decisión T62 de la plantilla).
 
-- **`dfa task close`** comprueba que la tarea puede cerrarse y marca el plan como cerrado. No invoca a `knowledge-harvester` ni a ningún agente, no redacta conocimiento y no hace commits.
-- **El agente de la sesión** escribe, según el `AGENTS.md` del proyecto, el conocimiento de la tarea, el del proyecto (`plans/knowledge.md`, decisión T37) y la línea de `plans/registry.md`.
+- **`dfa task close`** comprueba que la tarea puede cerrarse, marca el plan como cerrado, cierra la línea de la tarea en `tasks/registry.md` y mueve la carpeta a `tasks/closed/` (decisión T72). No invoca a `knowledge-harvester` ni a ningún agente, no redacta conocimiento y no hace commits.
+- **El agente de la sesión** escribe, según el `AGENTS.md` del proyecto, el conocimiento de la tarea, el del proyecto (`docs/project/knowledge.md`, decisiones T37 y T72) y, en la línea de la tarea en `tasks/registry.md`, «Qué cambió» y los commits (T72).
 - **El perfil `dfa-project` no despliega `knowledge-harvester`**, y no hay que añadirlo.
 
-Fuera de la plantilla, el modo cierre-tarea de `knowledge-harvester` sigue disponible para quien lo invoque: su mensaje, su procedimiento y su bloque de respuesta están en `core/agents/core/knowledge-harvester.agent.md`, sección 1. La cosecha periódica de este repositorio (`scripts/harvest.py`) no depende de ese bloque: recorre las carpetas configuradas, `plans/knowledge.md` incluido.
+Fuera de la plantilla, el modo cierre-tarea de `knowledge-harvester` sigue disponible para quien lo invoque: su mensaje, su procedimiento y su bloque de respuesta están en `core/agents/core/knowledge-harvester.agent.md`, sección 1. La cosecha periódica de este repositorio (`scripts/harvest.py`) no depende de ese bloque: recorre las carpetas configuradas, `docs/project/knowledge.md` incluido.
 
 ## 7. Nota de traspaso
 

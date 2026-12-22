@@ -23,4 +23,4 @@ Proporcional a la tarea. Cita los estándares del proyecto por archivo, no los c
 
 ## El registro
 
-Registra la tarea cuando y donde lo diga el `AGENTS.md` del proyecto. La plantilla la registra al cerrarla, en `plans/registry.md`. Si no lo dice, no la registres y no crees un registro nuevo.
+Registra la tarea cuando y donde lo diga el `AGENTS.md` del proyecto. La plantilla la registra al crearla, en `tasks/registry.md`, y la cierra al cerrarla. Si no lo dice, no la registres y no crees un registro nuevo.

@@ -14,7 +14,7 @@
     ".github/prompts/**/*.md",
     "**/memory/*.md",
     "**/docs/**/*.md",
-    "plans/knowledge.md"
+    "docs/project/knowledge.md"
   ],
   "fileExtensions": [".md", ".py", ".json", ".txt"],
   "excludeDirs": ["node_modules", ".git", ".venv", "venv", "__pycache__", "dist", "build"],

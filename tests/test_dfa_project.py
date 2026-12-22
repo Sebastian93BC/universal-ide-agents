@@ -56,7 +56,7 @@ class CierreEnLaSesionTest(unittest.TestCase):
 
   def test_la_cosecha_lee_el_conocimiento_del_proyecto(self):
     example = json.loads((uia_lib.REPO_ROOT / "harvester/sources.example.json").read_text(encoding="utf-8"))
-    self.assertIn("plans/knowledge.md", example["includePatterns"])
+    self.assertIn("docs/project/knowledge.md", example["includePatterns"])
 
 
 class DfaProjectDeployTest(unittest.TestCase):
