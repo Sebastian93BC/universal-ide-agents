@@ -276,8 +276,7 @@ Versión actual: `3.1.0`, del 2026-11-25. Lo hecho desde entonces está en la se
 - [x] Límites del agente con el guardián en Claude Code
 - [x] El guardián también en Antigravity
 - [x] Harvester para cosechar conocimiento de los proyectos
-- [x] En uso en un proyecto piloto de `template-data-flow-automation`
-- [ ] Probar en el piloto el guardián del llavero y el de Antigravity
+- [x] En uso en los proyectos reales de `template-data-flow-automation`
 - [ ] Primera etiqueta de versión, para que cada proyecto fije el submódulo a una versión
 
 ## Contribuir
